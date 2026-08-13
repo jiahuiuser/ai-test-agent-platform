@@ -1,0 +1,99 @@
+
+==================================================
+[PLAYWRIGHT RUNNER SERVER] 启动成功
+[PORT] 8891
+[AUTH] Bearer test-pla...
+[RESULTS] /home/sd1/Desktop/ai-test-agent-platform/outputs/results
+==================================================
+
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786524860015.json
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786525181892.json
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786526056984.json
+
+[API RUNNER] 用户登录 - 无效凭证 -> 290 字节断言代码, 目标 http://192.168.1.24
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786526296450.json
+
+[API RUNNER] 用户登录 - 有效凭证 -> 301 字节断言代码, 目标 http://192.168.1.24
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786526308035.json
+
+==================================================
+[PLAYWRIGHT ENGINE] TARGET: http://192.168.1.24/login
+[CREDENTIALS] admin / aoni301189
+[PROMPT] 
+==================================================
+
+[09:34:33.353] 1. 调起 Chromium (headed 有头模式, slowMo: 800ms)...
+[09:34:33.862] [CDP] 实时图传通道建立
+[09:34:33.863] 导航并登录...
+[09:34:44.476] 所有步骤完成！留屏 3 秒...
+[09:34:47.478] [PASSED] 测试全量通过！
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786527287687.json
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786528193458.json
+
+==================================================
+[PLAYWRIGHT ENGINE] TARGET: http://192.168.1.24/login
+[CREDENTIALS] admin / aoni301189
+[PROMPT] 用户登出系统
+==================================================
+
+[09:51:10.697] 1. 调起 Chromium (headed 有头模式, slowMo: 800ms)...
+[09:51:11.139] [CDP] 实时图传通道建立
+[09:51:11.139] 导航并登录...
+[09:51:21.666] [Step 2] 检索 DOM: 【用户登出系统】
+[09:51:21.678] [LLM SELF-HEALING] 尝试自愈...
+[09:51:21.684] [FAILED] Step 2 未找到【用户登出系统】
+[09:51:21.684] [FAILED] [FAILED] Step 2 未找到【用户登出系统】
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786528281886.json
+
+==================================================
+[PLAYWRIGHT ENGINE] TARGET: http://192.168.1.24/login
+[CREDENTIALS] admin / aoni301189
+[PROMPT] 获取所有模型列表
+==================================================
+
+[09:51:32.056] 1. 调起 Chromium (headed 有头模式, slowMo: 800ms)...
+[09:51:32.631] [CDP] 实时图传通道建立
+[09:51:32.632] 导航并登录...
+[09:51:43.040] [Step 2] 检索 DOM: 【模型管理】
+[09:51:43.053] [LLM SELF-HEALING] 尝试自愈...
+[09:51:43.884] [SELF-HEALED] 重构 Selector: 【模型管理】
+[09:51:45.386] 所有步骤完成！留屏 3 秒...
+[09:51:48.388] [PASSED] 测试全量通过！
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786528308639.json
+
+==================================================
+[PLAYWRIGHT ENGINE] TARGET: http://192.168.1.24/login
+[CREDENTIALS] admin / aoni301189
+[PROMPT] 获取模型列表
+==================================================
+
+[02:36:52.526] 1. 调起 Chromium (headed 有头模式, slowMo: 800ms)...
+[02:36:53.337] [CDP] 实时图传通道建立
+[02:36:53.337] 导航并登录...
+[02:37:03.913] [Step 2] 检索 DOM: 【模型管理】
+[02:37:03.922] [LLM SELF-HEALING] 尝试自愈...
+[02:37:04.746] [SELF-HEALED] 重构 Selector: 【模型管理】
+[02:37:06.248] 所有步骤完成！留屏 3 秒...
+[02:37:09.250] [PASSED] 测试全量通过！
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786588629467.json
+
+==================================================
+[PLAYWRIGHT ENGINE] TARGET: http://192.168.1.24/login
+[CREDENTIALS] admin / aoni301189
+[PROMPT] 获取GPU温度传感器信息
+==================================================
+
+[02:58:04.882] 1. 调起 Chromium (headed 有头模式, slowMo: 800ms)...
+[02:58:05.759] [CDP] 实时图传通道建立
+[02:58:05.759] 导航并登录...
+[02:58:16.179] [Step 2] 检索 DOM: 【获取GPU温度传感器信息】
+[02:58:16.189] [LLM SELF-HEALING] 尝试自愈...
+[02:58:16.193] [FAILED] Step 2 未找到【获取GPU温度传感器信息】
+[02:58:16.193] [FAILED] [FAILED] Step 2 未找到【获取GPU温度传感器信息】
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786589896431.json
+
+[API RUNNER] 获取GPU详细信息 -> 779 字节断言代码, 目标 http://192.168.1.24
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786589912465.json
+
+[API RUNNER] 获取GPU详细信息 -> 395 字节断言代码, 目标 http://192.168.1.24
+[PERSIST] 测试结果已保存: /home/sd1/Desktop/ai-test-agent-platform/outputs/results/test-run-1786589943695.json
