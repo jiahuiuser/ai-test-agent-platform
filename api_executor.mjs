@@ -51,7 +51,12 @@ function parsePyLiteral(src, evalExpr) {
 
 async function runApiPytest(pytestCode, origin, credentials = {}) {
   const { username, password } = credentials;
-  const code = rewriteUrls(pytestCode || '', origin);
+  let code = rewriteUrls(pytestCode || '', origin);
+  // 占位符运行时注入：{{BASE}} -> 目标 base，{{PASS}} -> 密码，{{USER}} -> 用户名
+  code = code
+    .split('{{BASE}}').join(origin)
+    .split('{{PASS}}').join(password || '')
+    .split('{{USER}}').join(username || '');
   let joined = ''; let depth = 0;
   for (const ch of code) {
     if (ch === '(' || ch === '{' || ch === '[') depth++;
@@ -178,11 +183,23 @@ async function runApiPytest(pytestCode, origin, credentials = {}) {
 
   async function makeRequest(varName, method, urlExpr, argStr) {
     let url;
+    // 支持 f"..." / f'...' 模板
     const fm = urlExpr.match(/^f(["'])([\s\S]*)\1$/);
     if (fm) url = fm[2].replace(/\{([^}]+)\}/g, (_,vv)=> String(evaluate(vv.trim())));
     else {
-      const q = String(urlExpr).trim().match(/^["']([\s\S]*?)["']$/);
-      url = q ? q[1] : String(urlExpr).trim();
+      // 支持变量拼接: B + "/path"  或  B+"/path"  (B 为 env 中已定义的基础 URL)
+      const concatMatch = urlExpr.trim().match(/^([\w$]+)\s*\+\s*(["'])([\s\S]*?)\2\s*$/);
+      if (concatMatch) {
+        const baseVar = env[concatMatch[1]];
+        let baseStr = typeof baseVar === 'string' ? baseVar : String(baseVar ?? '');
+        let pathPart = concatMatch[3];
+        // 处理路径部分可能包含 f-string 占位符或进一步拼接
+        pathPart = pathPart.replace(/\{([^}]+)\}/g, (_,vv)=> String(evaluate(vv.trim())));
+        url = baseStr + pathPart;
+      } else {
+        const q = String(urlExpr).trim().match(/^["']([\s\S]*?)["']$/);
+        url = q ? q[1] : String(urlExpr).trim();
+      }
     }
     if (!/^https?:\/\//.test(url)) url = origin + (url.startsWith('/')?'':'/') + url;
 
@@ -337,7 +354,10 @@ async function runApiPytest(pytestCode, origin, credentials = {}) {
       return true;
     }
     if (t.startsWith('assert ')) {
-      const expr = t.slice(7);
+      // 支持 assert <expr>, "自定义错误信息" —— 剥离逗号后的错误信息再求值
+      let expr = t.slice(7);
+      const commaMsg = expr.match(/^(.*?),\s*(f?["'].*)$/);
+      if (commaMsg) expr = commaMsg[1];
       const ok = evaluate(expr);
       if (!ok) {
         const hasNotImpl = Object.values(respMeta).some(m => m.notImplemented);
@@ -422,7 +442,9 @@ async function runApiPytest(pytestCode, origin, credentials = {}) {
 
   const hasNotImpl = steps.some(s => s.status === 'NOT_IMPLEMENTED' || s.status === 'SKIP');
   const hasFail = steps.some(s => s.status === 'FAIL');
-  if (hasNotImpl && !hasFail) return { success:true, status:'NOT_IMPLEMENTED', steps, logs, reason:'目标端部分接口未实现(404/405)' };
+  if (hasFail) return { success:false, status:'FAILED', steps, logs, reason:'存在失败步骤' };
+  // 404/405 表示目标端未实现该接口，绝不能算作通过 —— 判定 FAIL 并要求修正用例/端点
+  if (hasNotImpl) return { success:false, status:'NOT_IMPLEMENTED', steps, logs, reason:'目标端接口未实现(404/405)，用例未通过' };
   return { success:true, status:'PASSED', steps, logs };
 }
 

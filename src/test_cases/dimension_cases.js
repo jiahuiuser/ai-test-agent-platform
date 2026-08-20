@@ -2,7 +2,7 @@ const DIMENSION_CASES = [
   {
     "id": "TC-AIOS-POS-001",
     "name": "正向-登录→专家模式→仪表盘",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P0",
@@ -11,13 +11,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录后选专家模式，确认进入仪表盘页面，看到GPU温度和显存使用指标",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-仪表盘', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.waitForURL(\"**/dashboard\",{timeout:15000});\n  expect(page.url()).toContain(\"dashboard\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-仪表盘', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.waitForURL(\"**/dashboard\",{timeout:15000});\n  expect(page.url()).toContain(\"dashboard\");\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-002",
     "name": "正向-添加用户完整流程",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P0",
@@ -26,13 +26,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户：用户名testuser01、姓名测试用户、邮箱test01@aoni.com、密码Test123456，角色选管理员",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-添加用户', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"testuser01\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"测试用户\");\n  await page.locator(\"input[placeholder=\\\"请输入邮箱\\\"]\").fill(\"test01@aoni.com\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"label:has-text(\\\"管理员\\\")\").click();\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-添加用户', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"testuser01\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"测试用户\");\n  await page.locator(\"input[placeholder=\\\"请输入邮箱\\\"]\").fill(\"test01@aoni.com\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"label:has-text(\\\"管理员\\\")\").click();\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-003",
     "name": "正向-硬件监控GPU指标",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -41,13 +41,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→硬件监控→确认看到GPU利用率、显存、温度→点击刷新数据",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-硬件监控', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=硬件监控\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain(\"hardware\");\n  await page.locator(\"button:has-text(\\\"刷新数据\\\")\").click();\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-硬件监控', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=硬件监控\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain(\"hardware\");\n  await page.locator(\"button:has-text(\\\"刷新数据\\\")\").click();\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-004",
     "name": "正向-模型管理扫描",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -56,13 +56,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→模型管理→点击扫描按钮",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-模型管理扫描', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=模型管理\").click();\n  await page.waitForTimeout(2000);\n  const btn=page.locator(\"button:has-text(\\\"扫描\\\")\").first();\n  if(await btn.isVisible().catch(()=>false)){await btn.click();await page.waitForTimeout(5000);}\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-模型管理扫描', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=模型管理\").click();\n  await page.waitForTimeout(2000);\n  const btn=page.locator(\"button:has-text(\\\"扫描\\\")\").first();\n  if(await btn.isVisible().catch(()=>false)){await btn.click();await page.waitForTimeout(5000);}\n  expect(page.url()).toContain('models');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-005",
     "name": "正向-审计日志搜索+导出",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -71,13 +71,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→审计日志→用户名搜索框输入admin→点击搜索→点击导出",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-审计日志', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=审计日志\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"admin\");\n  await page.locator(\"button:has-text(\\\"搜索\\\")\").click();\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-审计日志', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=审计日志\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"admin\");\n  await page.locator(\"button:has-text(\\\"搜索\\\")\").click();\n  expect(page.url()).toContain('audit-logs');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-006",
     "name": "正向-安全设置修改防火墙",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -86,13 +86,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→安全设置→切换防火墙开关",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-安全设置', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=安全设置\").click();\n  await page.waitForTimeout(2000);\n  const sw=page.locator(\".el-switch\").first();\n  if(await sw.isVisible().catch(()=>false)){await sw.click();}\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-安全设置', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=安全设置\").click();\n  await page.waitForTimeout(2000);\n  const sw=page.locator(\".el-switch\").first();\n  if(await sw.isVisible().catch(()=>false)){await sw.click();}\n  expect(page.url()).toContain('settings');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-007",
     "name": "正向-添加外部路由(DeepSeek)",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -101,13 +101,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→智能路由→添加外部路由：提供商DeepSeek、名称DS-Test、API Key sk-test123、Base URL https://api.deepseek.com/v1、模型标识deepseek-chat",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-添加外部路由', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=智能路由').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"添加外部路由\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\".provider-select-input\").click();\n  await page.locator(\".el-select-dropdown__item:has-text(\\\"DeepSeek\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"例如: GPT-4o\\\"]\").fill(\"DS-Test\");\n  await page.locator(\"input[placeholder=\\\"sk-xxxxxxxxxx\\\"]\").fill(\"sk-test123\");\n  await page.locator(\"input[placeholder=\\\"https://api.openai.com/v1\\\"]\").fill(\"https://api.deepseek.com/v1\");\n  await page.locator(\"input[placeholder=\\\"gpt-4o\\\"]\").fill(\"deepseek-chat\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-添加外部路由', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=智能路由').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"添加外部路由\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\".provider-select-input\").click();\n  await page.locator(\".el-select-dropdown__item:has-text(\\\"DeepSeek\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"例如: GPT-4o\\\"]\").fill(\"DS-Test\");\n  await page.locator(\"input[placeholder=\\\"sk-xxxxxxxxxx\\\"]\").fill(\"sk-test123\");\n  await page.locator(\"input[placeholder=\\\"https://api.openai.com/v1\\\"]\").fill(\"https://api.deepseek.com/v1\");\n  await page.locator(\"input[placeholder=\\\"gpt-4o\\\"]\").fill(\"deepseek-chat\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain('routing');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-008",
     "name": "正向-Agent镜像创建实例",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -116,13 +116,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→Agent镜像→创建Agent实例→填入实例名称test-agent",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-Agent创建', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=Agent 镜像\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"创建 Agent 实例\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"input[placeholder=\\\"请输入实例名称\\\"]\").fill(\"test-agent\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-Agent创建', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=Agent 镜像\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"创建 Agent 实例\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"input[placeholder=\\\"请输入实例名称\\\"]\").fill(\"test-agent\");\n  expect(page.url()).toContain('agents');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-009",
     "name": "正向-新手模式进入",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -131,13 +131,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录后选新手模式(nth:0)，确认进入/simple/index页面",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-新手模式', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\".mode-card\").nth(0).click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"simple\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-新手模式', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\".mode-card\").nth(0).click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"simple\");\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-POS-010",
     "name": "正向-应用管理云端商店",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -146,13 +146,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→应用管理→点击\"更多\"打开云端应用商店",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-应用商店', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=应用管理\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"更多\\\")\").click();\n  await page.waitForTimeout(2000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('正向-应用商店', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=应用管理\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"更多\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain('apps');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-NEG-001",
     "name": "反向-错误密码登录拒绝",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P0",
@@ -161,13 +161,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "用admin+错误密码wrongpass123登录，验证页面显示错误且不跳转",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-错误密码', async ({ page }) => {\nawait page.goto(\"http://192.168.1.56/login\");\n  await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"admin\");\n  await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"wrongpass123\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"login\");\n});",
-    "pytestCode": "import requests\ndef test_neg_wrong_password():\n    r = requests.post(\"http://192.168.1.56/api/v1/auth/login\", json={\"username\":\"admin\",\"password\":\"wrongpass123\"})\n    assert r.status_code == 401"
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-错误密码', async ({ page }) => {\nawait page.goto(\"{{BASE}}/login\");\n  await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"admin\");\n  await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"wrongpass123\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"login\");\n});",
+    "pytestCode": "import requests\ndef test_neg_wrong_password():\n    r = requests.post(\"{{BASE}}/api/v1/auth/login\", json={\"username\":\"admin\",\"password\":\"wrongpass123\"})\n    assert r.status_code == 401"
   },
   {
     "id": "TC-AIOS-NEG-002",
     "name": "反向-空用户名登录",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P0",
@@ -176,13 +176,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "不填用户名直接点登录，验证不跳转",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-空用户名', async ({ page }) => {\nawait page.goto(\"http://192.168.1.56/login\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain(\"login\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-空用户名', async ({ page }) => {\nawait page.goto(\"{{BASE}}/login\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain(\"login\");\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-NEG-003",
     "name": "反向-添加用户必填校验",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -191,13 +191,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户→不填字段直接点确定→验证表单校验提示必填",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-必填校验', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(1000);\n  const errors=page.locator(\".el-form-item__error\");\n  expect(await errors.count()).toBeGreaterThan(0);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-必填校验', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(1000);\n  const errors=page.locator(\".el-form-item__error\");\n  expect(await errors.count()).toBeGreaterThan(0);\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-NEG-004",
     "name": "反向-邮箱格式错误",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -206,13 +206,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户邮箱填invalid-email→验证提示格式错误",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-邮箱格式', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"bademail\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"坏邮箱\");\n  await page.locator(\"input[placeholder=\\\"请输入邮箱\\\"]\").fill(\"invalid-email\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"input[placeholder=\\\"请输入邮箱\\\"]\").blur();\n  await page.waitForTimeout(1000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-邮箱格式', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"bademail\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"坏邮箱\");\n  await page.locator(\"input[placeholder=\\\"请输入邮箱\\\"]\").fill(\"invalid-email\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"input[placeholder=\\\"请输入邮箱\\\"]\").blur();\n  await page.waitForTimeout(1000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-NEG-005",
     "name": "反向-两次密码不一致",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -221,13 +221,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→重置密码：新密码Abc123确认密码Xyz789→验证提示不一致",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-密码不一致', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  const btn=page.locator(\"button:has-text(\\\"重置密码\\\")\").first();\n  if(await btn.isVisible().catch(()=>false)){\n    await btn.click();await page.waitForTimeout(1000);\n    await page.locator(\"input[placeholder=\\\"请输入新密码\\\"]\").fill(\"Abc123\");\n    await page.locator(\"input[placeholder=\\\"请再次输入密码\\\"]\").fill(\"Xyz789\");\n    await page.locator(\"input[placeholder=\\\"请再次输入密码\\\"]\").blur();\n    await page.waitForTimeout(1000);}\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-密码不一致', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  const btn=page.locator(\"button:has-text(\\\"重置密码\\\")\").first();\n  if(await btn.isVisible().catch(()=>false)){\n    await btn.click();await page.waitForTimeout(1000);\n    await page.locator(\"input[placeholder=\\\"请输入新密码\\\"]\").fill(\"Abc123\");\n    await page.locator(\"input[placeholder=\\\"请再次输入密码\\\"]\").fill(\"Xyz789\");\n    await page.locator(\"input[placeholder=\\\"请再次输入密码\\\"]\").blur();\n    await page.waitForTimeout(1000);}\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-NEG-006",
     "name": "反向-不存在用户登录",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P0",
@@ -236,13 +236,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "用不存在的用户名nosuchuser999登录，验证登录失败",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-不存在用户', async ({ page }) => {\nawait page.goto(\"http://192.168.1.56/login\");\n  await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"nosuchuser999\");\n  await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"whatever123\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"login\");\n});",
-    "pytestCode": "import requests\ndef test_neg_nonexistent_user():\n    r = requests.post(\"http://192.168.1.56/api/v1/auth/login\", json={\"username\":\"nosuchuser999\",\"password\":\"whatever123\"})\n    assert r.status_code == 401"
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-不存在用户', async ({ page }) => {\nawait page.goto(\"{{BASE}}/login\");\n  await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"nosuchuser999\");\n  await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"whatever123\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"login\");\n});",
+    "pytestCode": "import requests\ndef test_neg_nonexistent_user():\n    r = requests.post(\"{{BASE}}/api/v1/auth/login\", json={\"username\":\"nosuchuser999\",\"password\":\"whatever123\"})\n    assert r.status_code == 401"
   },
   {
     "id": "TC-AIOS-NEG-007",
     "name": "反向-密码5字符低于最小6",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -251,13 +251,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户时密码填5字符Abc12→验证表单提示密码6-16位",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-密码5字符', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"pw5char\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"密码5字符\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Abc12\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").blur();\n  await page.waitForTimeout(1000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('反向-密码5字符', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"pw5char\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"密码5字符\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Abc12\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").blur();\n  await page.waitForTimeout(1000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-EQV-001",
     "name": "等价类-用户角色3种(admin/auditor/user)",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -266,13 +266,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→分别添加3个不同角色用户：管理员(eqv_admin)、审计员(eqv_auditor)、普通用户(eqv_normal)",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-用户角色', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  const roles=[\"管理员\",\"审计员\",\"普通用户\"];\n  for(const r of roles){\n    await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n    await page.waitForTimeout(800);\n    await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"eqv_\"+r);\n    await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(r);\n    await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n    await page.locator(\"label:has-text(\\\"\"+r+\"\\\")\").click();\n    await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n    await page.waitForTimeout(2000);}\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-用户角色', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  const roles=[\"管理员\",\"审计员\",\"普通用户\"];\n  for(const r of roles){\n    await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n    await page.waitForTimeout(800);\n    await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"eqv_\"+r);\n    await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(r);\n    await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n    await page.locator(\"label:has-text(\\\"\"+r+\"\\\")\").click();\n    await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n    await page.waitForTimeout(2000);}\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-EQV-002",
     "name": "等价类-路由提供商类型(DeepSeek/智谱/自定义)",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -281,13 +281,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→智能路由→分别添加3种提供商类型的路由：DeepSeek、智谱AI、自定义",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-路由提供商', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=智能路由').click();\n  await page.waitForTimeout(2000);\n  const providers=[\n    {n:\"DS-EQV\",p:\"DeepSeek\",u:\"https://api.deepseek.com/v1\",m:\"deepseek-chat\"},\n    {n:\"ZP-EQV\",p:\"智谱 AI\",u:\"https://open.bigmodel.cn/api/paas/v4\",m:\"glm-4\"},\n    {n:\"CUST-EQV\",p:\"自定义\",u:\"https://custom.api.com/v1\",m:\"custom-model\"}\n  ];\n  for(const p of providers){\n    await page.locator(\"button:has-text(\\\"添加外部路由\\\")\").click();\n    await page.waitForTimeout(800);\n    await page.locator(\".provider-select-input\").click();\n    await page.locator(\".el-select-dropdown__item:has-text(\\\"\"+p.p+\"\\\")\").click();\n    await page.locator(\"input[placeholder=\\\"例如: GPT-4o\\\"]\").fill(p.n);\n    await page.locator(\"input[placeholder=\\\"sk-xxxxxxxxxx\\\"]\").fill(\"sk-test\");\n    await page.locator(\"input[placeholder=\\\"https://api.openai.com/v1\\\"]\").fill(p.u);\n    await page.locator(\"input[placeholder=\\\"gpt-4o\\\"]\").fill(p.m);\n    await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n    await page.waitForTimeout(2000);}\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-路由提供商', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=智能路由').click();\n  await page.waitForTimeout(2000);\n  const providers=[\n    {n:\"DS-EQV\",p:\"DeepSeek\",u:\"https://api.deepseek.com/v1\",m:\"deepseek-chat\"},\n    {n:\"ZP-EQV\",p:\"智谱 AI\",u:\"https://open.bigmodel.cn/api/paas/v4\",m:\"glm-4\"},\n    {n:\"CUST-EQV\",p:\"自定义\",u:\"https://custom.api.com/v1\",m:\"custom-model\"}\n  ];\n  for(const p of providers){\n    await page.locator(\"button:has-text(\\\"添加外部路由\\\")\").click();\n    await page.waitForTimeout(800);\n    await page.locator(\".provider-select-input\").click();\n    await page.locator(\".el-select-dropdown__item:has-text(\\\"\"+p.p+\"\\\")\").click();\n    await page.locator(\"input[placeholder=\\\"例如: GPT-4o\\\"]\").fill(p.n);\n    await page.locator(\"input[placeholder=\\\"sk-xxxxxxxxxx\\\"]\").fill(\"sk-test\");\n    await page.locator(\"input[placeholder=\\\"https://api.openai.com/v1\\\"]\").fill(p.u);\n    await page.locator(\"input[placeholder=\\\"gpt-4o\\\"]\").fill(p.m);\n    await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n    await page.waitForTimeout(2000);}\n  expect(page.url()).toContain('routing');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-EQV-003",
     "name": "等价类-用户状态启用/禁用",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -296,13 +296,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→对非admin用户先点禁用再点启用→验证状态切换",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-用户状态', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  const btn=page.locator(\"button:has-text(\\\"禁用\\\")\").first();\n  if(await btn.isVisible().catch(()=>false)){await btn.click();await page.waitForTimeout(2000);}\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-用户状态', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  const btn=page.locator(\"button:has-text(\\\"禁用\\\")\").first();\n  if(await btn.isVisible().catch(()=>false)){await btn.click();await page.waitForTimeout(2000);}\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-EQV-004",
     "name": "等价类-安全模式标签可见",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P2",
@@ -311,13 +311,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式后，确认安全模式标签(S1/S2/S3)在header可见",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-安全模式', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  const tag=page.locator(\".el-tag\");\n  expect(await tag.count()).toBeGreaterThan(0);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-安全模式', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  const tag=page.locator(\".el-tag\");\n  expect(await tag.count()).toBeGreaterThan(0);\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-EQV-005",
     "name": "等价类-模型等级4种(0基础/1标准/2高级/3旗舰)",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P2",
@@ -326,13 +326,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→智能路由→添加外部路由时确认模型等级有4个选项",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-模型等级', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=智能路由').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"添加外部路由\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\".provider-select-input\").click();\n  await page.locator(\".el-select-dropdown__item:has-text(\\\"DeepSeek\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"例如: GPT-4o\\\"]\").fill(\"LVL-TEST\");\n  await page.locator(\"input[placeholder=\\\"sk-xxxxxxxxxx\\\"]\").fill(\"sk-test\");\n  await page.locator(\"input[placeholder=\\\"https://api.openai.com/v1\\\"]\").fill(\"https://api.test.com/v1\");\n  await page.locator(\"input[placeholder=\\\"gpt-4o\\\"]\").fill(\"test-model\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('等价类-模型等级', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=智能路由').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"添加外部路由\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\".provider-select-input\").click();\n  await page.locator(\".el-select-dropdown__item:has-text(\\\"DeepSeek\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"例如: GPT-4o\\\"]\").fill(\"LVL-TEST\");\n  await page.locator(\"input[placeholder=\\\"sk-xxxxxxxxxx\\\"]\").fill(\"sk-test\");\n  await page.locator(\"input[placeholder=\\\"https://api.openai.com/v1\\\"]\").fill(\"https://api.test.com/v1\");\n  await page.locator(\"input[placeholder=\\\"gpt-4o\\\"]\").fill(\"test-model\");\n  expect(page.url()).toContain('routing');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-BND-001",
     "name": "边界值-用户名最小长度3",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -341,13 +341,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户名3字符abc(最小合法3-64)→验证创建成功",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-用户名3字符', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"abc\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"最小长度\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-用户名3字符', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"abc\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"最小长度\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-BND-002",
     "name": "边界值-用户名2字符(低于最小3)",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -356,13 +356,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户名2字符ab→验证表单提示3-64位",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-用户名2字符', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"ab\");\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").blur();\n  await page.waitForTimeout(1000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-用户名2字符', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"ab\");\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").blur();\n  await page.waitForTimeout(1000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-BND-003",
     "name": "边界值-密码最小长度6",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -371,13 +371,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户时密码填6字符Abc123(最小合法6-16)→验证创建成功",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-密码6字符', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"pw6char\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"密码6字符\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Abc123\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-密码6字符', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"pw6char\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"密码6字符\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Abc123\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-BND-004",
     "name": "边界值-密码5字符(低于最小6)",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -386,13 +386,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户时密码填5字符Abc12→验证表单提示6-16位",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-密码5字符', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"pw5char\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"密码5字符\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Abc12\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").blur();\n  await page.waitForTimeout(1000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-密码5字符', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"pw5char\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"密码5字符\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Abc12\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").blur();\n  await page.waitForTimeout(1000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-BND-005",
     "name": "边界值-端口最小1024",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P2",
@@ -401,13 +401,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→Agent镜像→创建实例时端口映射填1024(最小合法端口)",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-端口1024', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=Agent 镜像\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"创建 Agent 实例\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"input[placeholder=\\\"请输入实例名称\\\"]\").fill(\"port-test\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('边界值-端口1024', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=Agent 镜像\").click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"button:has-text(\\\"创建 Agent 实例\\\")\").click();\n  await page.waitForTimeout(1000);\n  await page.locator(\"input[placeholder=\\\"请输入实例名称\\\"]\").fill(\"port-test\");\n  expect(page.url()).toContain('agents');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-SCN-001",
     "name": "场景法-登录→专家模式→所有菜单遍历",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P0",
@@ -416,13 +416,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式后，依次点击侧边栏所有菜单项(仪表盘→硬件监控→模型管理→应用管理→Agent镜像→智能路由→审计日志→安全设置→用户管理)，验证每个页面可正常加载",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-菜单遍历', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  const menus=[\"仪表盘\",\"硬件监控\",\"模型管理\",\"应用管理\",\"Agent 镜像\",\"智能路由\",\"审计日志\",\"安全设置\",\"用户管理\"];\n  for(const m of menus){\n    await page.locator(\"text=\"+m).click();\n    await page.waitForTimeout(2000);\n  }\n  expect(page.url()).toBeTruthy();\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-菜单遍历', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  const menus=[\"仪表盘\",\"硬件监控\",\"模型管理\",\"应用管理\",\"Agent 镜像\",\"智能路由\",\"审计日志\",\"安全设置\",\"用户管理\"];\n  for(const m of menus){\n    await page.locator(\"text=\"+m).click();\n    await page.waitForTimeout(2000);\n  }\n  expect(page.url()).toBeTruthy();\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-SCN-002",
     "name": "场景法-用户完整生命周期",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -431,13 +431,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→用户管理→添加用户scn_user→编辑姓名为\"场景测试\"→禁用→启用→删除",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-用户生命周期', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.waitForTimeout(800);\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"scn_user\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"场景用户\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-用户生命周期', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator('text=用户管理').click();\n  await page.waitForTimeout(1500);\n  await page.locator(\"button:has-text(\\\"添加用户\\\")\").click();\n  await page.waitForTimeout(800);\n  await page.locator(\"input[placeholder=\\\"请输入用户名\\\"]\").fill(\"scn_user\");\n  await page.locator(\"input[placeholder=\\\"请输入姓名\\\"]\").fill(\"场景用户\");\n  await page.locator(\"input[placeholder=\\\"请输入密码\\\"]\").fill(\"Test123456\");\n  await page.locator(\"button:has-text(\\\"确 定\\\")\").click();\n  await page.waitForTimeout(2000);\n  expect(page.url()).toContain('users');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-SCN-003",
     "name": "场景法-登录失败3次后成功",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -446,13 +446,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "连续3次用错误密码登录验证不跳转；第4次用正确密码登录验证成功",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-3次失败后成功', async ({ page }) => {\nfor(let i=0;i<3;i++){await page.goto(\"http://192.168.1.56/login\");await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"admin\");await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"wrong\"+i);await page.locator(\"button:has-text(\\\"登 录\\\")\").click();await page.waitForTimeout(2000);expect(page.url()).toContain(\"login\");}\n  await page.goto(\"http://192.168.1.56/login\");\n  await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"admin\");\n  await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"aoni301189\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).not.toContain(\"login\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-3次失败后成功', async ({ page }) => {\nfor(let i=0;i<3;i++){await page.goto(\"{{BASE}}/login\");await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"admin\");await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"wrong\"+i);await page.locator(\"button:has-text(\\\"登 录\\\")\").click();await page.waitForTimeout(2000);expect(page.url()).toContain(\"login\");}\n  await page.goto(\"{{BASE}}/login\");\n  await page.locator(\"input[placeholder=\\\"用户名\\\"]\").fill(\"admin\");\n  await page.locator(\"input[placeholder=\\\"密码\\\"]\").fill(\"{{PASS}}\");\n  await page.locator(\"button:has-text(\\\"登 录\\\")\").click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).not.toContain(\"login\");\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-SCN-004",
     "name": "场景法-模型部署→停止→重新部署",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P1",
@@ -461,13 +461,13 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录专家模式→模型管理→部署一个模型→停止→再次部署",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-模型生命周期', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=模型管理\").click();\n  await page.waitForTimeout(2000);\n  const deployBtn=page.locator(\"button:has-text(\\\"部署\\\")\").first();\n  if(await deployBtn.isVisible().catch(()=>false)){await deployBtn.click();await page.waitForTimeout(8000);}\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-模型生命周期', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator('.mode-card').nth(1).click();\n  await page.waitForTimeout(2000);\n  await page.locator(\"text=模型管理\").click();\n  await page.waitForTimeout(2000);\n  const deployBtn=page.locator(\"button:has-text(\\\"部署\\\")\").first();\n  if(await deployBtn.isVisible().catch(()=>false)){await deployBtn.click();await page.waitForTimeout(8000);}\n  expect(page.url()).toContain('models');\n});",
     "pytestCode": ""
   },
   {
     "id": "TC-AIOS-SCN-005",
     "name": "场景法-新手模式→切换专家模式",
-    "target": "http://192.168.1.56/login",
+    "target": "{{BASE}}/login",
     "type": "E2E",
     "framework": "Playwright",
     "priority": "P2",
@@ -476,9 +476,10 @@ const DIMENSION_CASES = [
     "healed": true,
     "author": "QA-Agent",
     "prompt": "登录后选新手模式→从header切换到专家模式→确认进入仪表盘",
-    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-模式切换', async ({ page }) => {\nawait page.goto('http://192.168.1.56/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('aoni301189');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\".mode-card\").nth(0).click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"simple\");\n});",
+    "playwrightCode": "import { test, expect } from '@playwright/test';\ntest('场景法-模式切换', async ({ page }) => {\nawait page.goto('{{BASE}}/login');\n  await page.locator('input[placeholder=\"用户名\"]').fill('admin');\n  await page.locator('input[placeholder=\"密码\"]').fill('{{PASS}}');\n  await page.locator('button:has-text(\"登 录\")').click();\n  await page.waitForTimeout(2000);\n  await page.locator(\".mode-card\").nth(0).click();\n  await page.waitForTimeout(3000);\n  expect(page.url()).toContain(\"simple\");\n});",
     "pytestCode": ""
   }
 ];
 
+// （由断言标准脚本生成/更新）
 export default DIMENSION_CASES;

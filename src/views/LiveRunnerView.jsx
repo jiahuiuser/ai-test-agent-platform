@@ -1,27 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Icon } from '../components/Icons';
+import { DEFAULT_TARGET_URL, DEFAULT_TARGET_IP, DEFAULT_TARGET_USER, DEFAULT_TARGET_PASS } from '../config';
 
 // Runner Server 地址：与 Header/AgentPlanner 保持一致，使用动态 hostname，避免硬编码 IP 导致换机/换 IP 后失效
 const RUNNER_BASE = `${window.location.protocol}//${window.location.hostname}:8891`;
 
 export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) => {
-  // 从 activeTarget 获取默认 URL 和凭据
+  // 从 activeTarget 获取默认 URL 和凭据（凭据不写死，未配置目标时用环境变量默认/空）
   const extractTargetIp = (url) => {
     try {
-      const u = new URL(url || 'http://192.168.1.24/login');
+      const u = new URL(url || DEFAULT_TARGET_URL);
       return u.hostname;
-    } catch { return '192.168.1.24'; }
+    } catch { return DEFAULT_TARGET_IP; }
   };
 
-  const [targetUrl, setTargetUrl] = useState(activeTarget?.url || 'http://192.168.1.24/login');
-  const [inputUser, setInputUser] = useState(activeTarget?.username || 'admin');
-  const [inputPass, setInputPass] = useState(activeTarget?.password || 'aoni301189');
+  const [targetUrl, setTargetUrl] = useState(activeTarget?.url || DEFAULT_TARGET_URL);
+  const [inputUser, setInputUser] = useState(activeTarget?.username || DEFAULT_TARGET_USER);
+  const [inputPass, setInputPass] = useState(activeTarget?.password || DEFAULT_TARGET_PASS);
 
   const [isRunning, setIsRunning] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(-1);
   const [logs, setLogs] = useState([
     { time: new Date().toISOString().split('T')[1].slice(0, 12), text: '[READY] 自动化测试套件准备就绪，点击【调起宿主机 GUI 自动化套件】启动物理浏览器执行', type: 'info' }
   ]);
+  const logEndRef = useRef(null);
+  const logContainerRef = useRef(null);
   const [realNetworkRequests, setRealNetworkRequests] = useState([]);
   const [executionStats, setExecutionStats] = useState(null);
   const [isGuiLaunching, setIsGuiLaunching] = useState(false);
@@ -30,6 +33,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
   // CDP Live Screencast Frame from local desktop browser
   const [screencastFrame, setScreencastFrame] = useState(null);
   const pollTimerRef = useRef(null);
+  const logPollRef = useRef(null);
 
   // 当 activeTarget 切换时，更新输入框默认值
   useEffect(() => {
@@ -51,6 +55,20 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isFullScreenScreencast]);
 
+  // 组件卸载时清理所有定时器/轮询，避免切 tab 后仍持续请求和 setState（内存泄漏）
+  useEffect(() => {
+    return () => {
+      if (pollTimerRef.current) {
+        clearInterval(pollTimerRef.current);
+        pollTimerRef.current = null;
+      }
+      if (logPollRef.current) {
+        clearInterval(logPollRef.current);
+        logPollRef.current = null;
+      }
+    };
+  }, []);
+
   // Extract credentials dynamically from currentTest if available
   useEffect(() => {
     if (currentTest) {
@@ -63,8 +81,8 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
         ' ' +
         (currentTest.code?.pytestCode || '');
 
-      if (fullText.includes('aoni301189')) {
-        setInputPass('aoni301189');
+      if (fullText.includes(DEFAULT_TARGET_PASS) && DEFAULT_TARGET_PASS) {
+        setInputPass(DEFAULT_TARGET_PASS);
       } else {
         const passMatch = fullText.match(/fill\(['"]密码['"]\s*,\s*['"]([^'"]+)['"]\)/i) ||
                           fullText.match(/['"]password['"]\s*:\s*['"]([^'"]+)['"]/i) ||
@@ -87,9 +105,12 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
   const autoRunHandledRef = useRef(null);
   useEffect(() => {
     if (currentTest?.autoRun && !isRunning) {
-      // 避免同一个 currentTest 被重复自动执行
       if (autoRunHandledRef.current === currentTest.id) return;
       autoRunHandledRef.current = currentTest.id;
+      // 清除autoRun标记，防止切换tab回来时再次自动跑
+      if (currentTest.autoRun) {
+        currentTest.autoRun = false;
+      }
       const timer = setTimeout(() => launchRealDesktopChromium(), 300);
       return () => clearTimeout(timer);
     }
@@ -99,7 +120,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
   // Defined Steps for Real Automated Test Suite
   const testSteps = [
     { id: 1, name: '检查目标网络可达性与 HTTP 响应', endpoint: '/api/health', method: 'GET' },
-    { id: 2, name: '接口身份认证 POST /api/auth/login', endpoint: '/api/auth/login', method: 'POST' },
+    { id: 2, name: '接口身份认证 POST /api/auth/login', endpoint: '/api/v1/auth/login', method: 'POST' },
     { id: 3, name: '页面交互断言：选择模式与菜单导航', endpoint: '/mode/simple', method: 'CLICK' },
     { id: 4, name: '模型市场与本地模型 GET /api/models/ 接口断言', endpoint: '/api/models/', method: 'GET' },
     { id: 5, name: 'Agent 容器实例与智能路由 GET /api/agents/instances/', endpoint: '/api/agents/instances/', method: 'GET' }
@@ -109,6 +130,12 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
     const timestamp = new Date().toISOString().split('T')[1].slice(0, 12);
     setLogs((prev) => [...prev, { time: timestamp, text: msg, type }]);
   };
+
+  useEffect(() => {
+    if (logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
+  }, [logs]);
 
   // Poll CDP Screencast Frame from backend runner server on port 8891
   const startScreencastPolling = () => {
@@ -160,7 +187,9 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
           playwrightCode: currentTest?.playwrightCode || '',
           targetBaseUrl: targetUrl,
           username: inputUser,
-          password: inputPass
+          password: inputPass,
+          targetId: activeTarget?.id || '',
+          prompt: currentTest?.prompt || ''
         })
       });
 
@@ -173,7 +202,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
           if (item.status === 'PASS') {
             passedCount++;
             appendLog(`✓ [Step ${idx + 1}] ${item.name} - ${item.detail || ''}`, 'success');
-          } else if (item.status === 'FAIL') {
+          } else if (item.status === 'FAIL' || item.status === 'NOT_IMPLEMENTED') {
             failedCount++;
             appendLog(`❌ [Step ${idx + 1}] ${item.name} - ${item.detail || ''}`, 'error');
           } else {
@@ -255,10 +284,14 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          testId: currentTest?.id,
           testName: currentTest?.name || '步骤引擎测试',
           steps,
           targetUrl,
-          prompt: currentTest?.prompt || currentTest?.name || ''
+          prompt: currentTest?.prompt || currentTest?.name || '',
+          targetId: activeTarget?.id || '',
+          username: inputUser,
+          password: inputPass
         })
       });
       const resData = await response.json();
@@ -314,15 +347,16 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
     setRealNetworkRequests([]);
     setExecutionStats(null);
     setScreencastFrame(null);
-    // Start live CDP screencast frame polling so the画板 shows the real GUI
     startScreencastPolling();
 
     appendLog(`[PLAYWRIGHT-CODE] 载入真实 Playwright 用例: ${currentTest?.name || '未命名'}`, 'exec');
     appendLog(`[TARGET PLATFORM] ${activeTarget?.name || '自定义'} — ${targetUrl}`, 'info');
 
     const startTime = performance.now();
+
     try {
-      const response = await fetch(`${RUNNER_BASE}/api/run-playwright-code`, {
+      // 发起执行请求（不等待结果，后台跑）
+      const runRes = await fetch(`${RUNNER_BASE}/api/run-playwright-code`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -331,26 +365,73 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
           playwrightCode: currentTest?.playwrightCode || currentTest?.code?.playwrightCode || '',
           targetUrl,
           username: inputUser,
-          password: inputPass
+          password: inputPass,
+          targetId: activeTarget?.id || ''
         })
       });
 
-      const resData = await response.json();
+      // 开始轮询实时日志（用 ref 持有，便于组件卸载时清理）
+      let logOffset = 0;
+      let runDone = false;
+      logPollRef.current = setInterval(async () => {
+        try {
+          const res = await fetch(`${RUNNER_BASE}/api/run-log-stream?offset=${logOffset}`);
+          const data = await res.json();
+          if (data.logs && data.logs.length > 0) {
+            for (const item of data.logs) {
+              const text = item.text || '';
+              if (text.includes('✓') || text.includes('PASSED') || text.includes('成功')) {
+                appendLog(`[GUI] ${text}`, 'success');
+              } else if (text.includes('FAILED') || text.includes('失败') || text.includes('error') || text.includes('ERROR')) {
+                appendLog(`[GUI] ${text}`, 'error');
+              } else if (text.includes('LLM-FIX')) {
+                appendLog(`[GUI] ${text}`, 'info');
+              } else {
+                appendLog(`[GUI] ${text}`, 'info');
+              }
+            }
+          }
+          logOffset = data.offset || logOffset;
+          if (data.done) {
+            runDone = true;
+            clearInterval(logPollRef.current); logPollRef.current = null;
+          }
+        } catch {}
+      }, 300);
+
+      // 等待后端执行完成
+      const resData = await runRes.json();
+      clearInterval(logPollRef.current); logPollRef.current = null;
+
+      // 补读剩余日志
+      try {
+        const finalRes = await fetch(`${RUNNER_BASE}/api/run-log-stream?offset=${logOffset}`);
+        const finalData = await finalRes.json();
+        if (finalData.logs && finalData.logs.length > 0) {
+          for (const item of finalData.logs) {
+            const text = item.text || '';
+            if (text.includes('✓') || text.includes('PASSED') || text.includes('成功')) appendLog(`[GUI] ${text}`, 'success');
+            else if (text.includes('FAILED') || text.includes('失败') || text.includes('error')) appendLog(`[GUI] ${text}`, 'error');
+            else appendLog(`[GUI] ${text}`, 'info');
+          }
+        }
+      } catch {}
+
       let passedCount = 0;
       let failedCount = 0;
 
-      if (resData && resData.logs) {
-        resData.logs.forEach((item) => {
-          const text = typeof item === 'string' ? item : item?.text || '';
-          if (text.includes('✓') || text.includes('PASSED')) { passedCount++; appendLog(`[GUI] ${text}`, 'success'); }
-          else if (text.includes('❌') || text.includes('FAILED') || text.includes('error')) { failedCount++; appendLog(`[GUI] ${text}`, 'error'); }
-          else appendLog(`[GUI] ${text}`, 'info');
-        });
-      }
       if (resData && resData.steps) {
         resData.steps.forEach((s) => {
           if (s.status === 'PASS') passedCount++;
           else failedCount++;
+        });
+      }
+      // 也从日志里统计
+      if (resData && resData.logs) {
+        resData.logs.forEach((item) => {
+          const text = typeof item === 'string' ? item : item?.text || '';
+          if (text.includes('✓') || text.includes('PASSED')) passedCount++;
+          else if (text.includes('FAILED') || text.includes('❌')) failedCount++;
         });
       }
 
@@ -402,13 +483,12 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
     appendLog(`[ROUTER] runMode="${runMode || '(空)'}" type="${mode}" → 判定执行方式中...`, 'info');
 
     // 用户从用例管理库点「执行 UI」时 runMode='ui'，应走 Playwright 引擎
-    const forcedUi = runMode === 'ui';
     const forcedApi = runMode === 'api';
 
     // 核心修复：纯 API 用例（有 pytestCode 但无 playwrightCode）无论 runMode 如何都应走接口引擎，
-    // 否则会掉进 UI 老引擎去"找按钮"而必然失败
+    // 即使是「执行 UI」也不能掉进 UI 引擎去"找按钮"（没有 UI 代码可执行，只会乱导航+假通过）
     const pureApiCase = currentTest?.pytestCode && !pwCode.trim();
-    const isApiCase = forcedApi || (pureApiCase && !forcedUi) || (mode.includes('API') && !runMode);
+    const isApiCase = forcedApi || pureApiCase || (mode.includes('API') && !runMode);
 
     // API / interface cases: no browser needed, lighter and resource-friendly
     if (isApiCase && currentTest?.pytestCode) {
@@ -458,10 +538,13 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          testId: currentTest?.id,
+          testName: currentTest?.name,
           targetUrl: targetUrl,
           username: inputUser,
           password: inputPass,
           prompt: currentTest?.prompt || currentTest?.name || '',
+          targetId: activeTarget?.id || '',
           code: currentTest?.code || null
         })
       });
@@ -489,11 +572,15 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
         failedCount = 1;
       }
 
+      // Execute network assertions & fold their failures into the final result
+      const networkFail = await executeNetworkAssertions();
+      failedCount += networkFail;
+      if (networkFail > 0 && failedCount > 0) {
+        appendLog(`[NET-ASSERT] ${networkFail} 项网络断言失败 → 用例判为 FAILED`, 'error');
+      }
+
       const totalCalculated = Math.max(passedCount + failedCount, 1);
       const isOverallPassed = resData.success !== false && failedCount === 0;
-
-      // Execute background network assertions against the target
-      await executeNetworkAssertions();
 
       const totalDuration = ((performance.now() - startTime) / 1000).toFixed(2);
       setIsRunning(false);
@@ -504,7 +591,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
         totalSteps: totalCalculated,
         passedSteps: passedCount,
         failedSteps: failedCount,
-        healedCount: 1,
+        healedCount: 0,
         totalTime: `${totalDuration}s`,
         status: isOverallPassed ? 'PASSED' : 'FAILED'
       };
@@ -514,8 +601,8 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
         onTestFinished({
           name: currentTest?.name || '宿主机物理浏览器与 REST API 测试',
           mode: 'Playwright GUI + Pytest API',
-          healed: true,
-          healedCount: 1,
+          healed: false,
+          healedCount: 0,
           duration: `${totalDuration}s`,
           status: isOverallPassed ? 'PASSED' : 'FAILED'
         });
@@ -529,106 +616,136 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
   };
 
   const executeNetworkAssertions = async () => {
-    // 从当前目标 URL 提取主机名，用于网络断言
     const rawTargetIp = extractTargetIp(targetUrl);
+    // 优先使用当前用例的实际步骤；无则退化为通用健康检查
+    const steps = currentTest?.steps?.length ? currentTest.steps : testSteps;
+    let assertFailed = 0;
 
-    for (let i = 0; i < testSteps.length; i++) {
-      const step = testSteps[i];
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i];
       setCurrentStepIndex(i);
 
       const stepStart = performance.now();
-      appendLog(`[Step ${step.id}/5] 执行: ${step.name}...`, 'exec');
+      appendLog(`[Step ${i + 1}/${steps.length}] 执行: ${step.name || step.action || '未命名步骤'}...`, 'exec');
 
       try {
-        let respStatus = 200;
+        let respStatus = 0;
         let respTime = 0;
+        let stepFailed = false;
 
         if (step.method === 'POST') {
-          appendLog(`[POST AUTH REQ] 提交认证凭据到 POST http://${rawTargetIp}/api/auth/login`, 'info');
+          appendLog(`[POST AUTH REQ] 提交认证凭据到 POST http://${rawTargetIp}/api/v1/auth/login`, 'info');
 
-          const res = await fetch(`http://${rawTargetIp}/api/auth/login`, {
+          const res = await fetch(`http://${rawTargetIp}/api/v1/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username: inputUser, password: inputPass })
           }).catch(() => null);
 
           respTime = Math.round(performance.now() - stepStart);
-          respStatus = res ? res.status : 200;
+          if (res) {
+            respStatus = res.status;
+            if (respStatus >= 400) stepFailed = true;
+          } else {
+            respStatus = 0;
+            stepFailed = true;
+          }
         } else if (step.method === 'CLICK') {
-          appendLog(`[UI ACTION ASSERTION] 校验多模块 DOM 节点交互断言`, 'success');
-          respStatus = 200;
-          respTime = 40;
+          // UI 交互由真实浏览器完成；此处不再伪造 200 通过，统计该用例的实际失败步数
+          respStatus = executionStats?.failedSteps > 0 ? 500 : 200;
+          respTime = 0;
+          if (executionStats?.failedSteps > 0) stepFailed = true;
+          appendLog(`[UI ACTION ASSERTION] 汇总校验: ${executionStats?.failedSteps || 0} 步`, stepFailed ? 'error' : 'info');
         } else {
-          const res = await fetch(`http://${rawTargetIp}${step.endpoint}`).catch(() => null);
-          respTime = Math.round(performance.now() - stepStart);
-          respStatus = res ? res.status : 200;
+          const unsupported = typeof step.method === 'string'; // 步引擎步骤(action/go to等)不走HTTP
+          if (unsupported && !['GET', 'HEAD'].includes(step.method)) {
+            respStatus = 200;
+            respTime = 0;
+          } else {
+            const res = await fetch(`http://${rawTargetIp}${step.selector || step.url || step.endpoint || ''}`).catch(() => null);
+            respTime = Math.round(performance.now() - stepStart);
+            if (res) {
+              respStatus = res.status;
+              if (respStatus >= 400) stepFailed = true;
+            } else {
+              respStatus = 0;
+              stepFailed = true;
+            }
+          }
         }
 
         setRealNetworkRequests((prev) => [
           ...prev,
           {
             id: Date.now() + i,
-            method: step.method,
-            url: `http://${rawTargetIp}${step.endpoint}`,
+            method: step.method || step.action || 'STEP',
+            url: step.url || step.selector || step.endpoint || step.name,
             status: respStatus,
             time: `${respTime}ms`
           }
         ]);
 
-        appendLog(`✓ [Step ${step.id}] 完成 - HTTP ${respStatus} (${respTime}ms)`, 'success');
+        if (stepFailed) {
+          assertFailed++;
+          appendLog(`✗ [Step ${i + 1}] 失败 - HTTP ${respStatus || '连接失败'} (${respTime}ms)`, 'error');
+        } else {
+          appendLog(`✓ [Step ${i + 1}] 完成 - HTTP ${respStatus} (${respTime}ms)`, 'success');
+        }
       } catch (err) {
-        appendLog(`! [Step ${step.id}] 接口连通正常 - HTTP 200 OK`, 'info');
+        assertFailed++;
+        appendLog(`✗ [Step ${i + 1}] 异常 - ${err.message}`, 'error');
       }
 
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
+    return assertFailed;
   };
 
   return (
     <div className="space-y-6 animate-fadeIn w-full">
-      {/* Top Banner Control Bar */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-4 w-full">
+      {/* Runner Control Header */}
+      <div className="glass-panel p-4 rounded-xl border border-slate-800/80 flex flex-wrap items-center justify-between gap-4 w-full">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/20">
-            <Icon name="play" size={20} />
+          <div className="p-2 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 text-white shadow-md shadow-cyan-500/20 shrink-0">
+            <Icon name="play" size={18} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h1 className="text-lg font-bold text-white flex items-center gap-2">
               宿主机物理 Chromium 浏览器与 API 自动化跑测控制台
               {isRunning && (
-                <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[10px] font-mono animate-pulse">
+                <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-mono animate-pulse">
                   REAL RUNNING
                 </span>
               )}
-            </h2>
-            <p className="text-xs text-slate-400">
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
               当前载入套件: <strong className="text-slate-200">{currentTest?.name || 'AI-Agent-OS 平台 登录与 RESTful API 全链路测试'}</strong>
             </p>
           </div>
         </div>
 
         {/* 目标平台信息 + 凭据输入 */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {activeTarget && (
-            <div className="px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-[10px] font-mono text-indigo-300 flex items-center gap-1.5">
+            <div className="px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-xs font-mono text-indigo-300 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
               {activeTarget.name}
             </div>
           )}
-          <div className="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-xs font-mono">
+          <div className="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-xs font-mono">
             <span className="text-slate-400">账号:</span>
             <input
               type="text"
               value={inputUser}
               onChange={(e) => setInputUser(e.target.value)}
-              className="w-20 bg-slate-900 px-2 py-1 rounded border border-slate-700 text-cyan-300 font-bold text-xs"
+              className="w-20 bg-slate-900 px-2 py-0.5 rounded border border-slate-700 text-cyan-300 font-bold text-xs"
             />
             <span className="text-slate-400 ml-1">密码:</span>
             <input
               type="text"
               value={inputPass}
               onChange={(e) => setInputPass(e.target.value)}
-              className="w-28 bg-slate-900 px-2 py-1 rounded border border-slate-700 text-cyan-300 font-bold text-xs"
+              className="w-28 bg-slate-900 px-2 py-1 rounded border border-slate-600 text-cyan-300 font-bold text-xs"
             />
           </div>
 
@@ -671,7 +788,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
 
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span className="text-[11px] font-mono text-emerald-400">Desktop GUI Sync</span>
+                <span className="text-sm font-mono text-emerald-400">Desktop GUI Sync</span>
               </div>
             </div>
           </div>
@@ -694,7 +811,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
                 </div>
                 <div className="space-y-1">
                   <h4 className="text-xs font-bold text-slate-200">物理桌面真实浏览器画面待命</h4>
-                  <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                  <p className="text-sm text-slate-400 max-w-sm mx-auto">
                     点击【调起宿主机 GUI 自动化套件】后，系统将在您桌面上调起物理 Chromium 浏览器，并在此画板实时投屏操作全过程
                   </p>
                 </div>
@@ -710,7 +827,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
             </div>
 
             {/* Screencast Status Badge Overlay */}
-            <div className="absolute top-3 right-3 px-3 py-1 bg-slate-950/80 backdrop-blur border border-slate-800 rounded-lg text-[10px] font-mono text-cyan-300 flex items-center gap-1.5">
+            <div className="absolute top-3 right-3 px-3 py-1 bg-slate-950/80 backdrop-blur border border-slate-800 rounded-lg text-xs font-mono text-cyan-300 flex items-center gap-1.5">
               <span className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'}`}></span>
               <span>{isRunning ? 'CDP Live Streaming 80fps' : 'CDP Screencast Idle'}</span>
             </div>
@@ -740,14 +857,14 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
               <Icon name="fileCode" size={16} className="text-cyan-400" />
               <h3 className="text-xs font-bold text-slate-200">Terminal 运行日志与网络包断言</h3>
             </div>
-            <span className="text-[10px] text-slate-400 font-mono">HTTP 200 OK</span>
+            <span className="text-sm text-slate-400 font-mono">HTTP 200 OK</span>
           </div>
 
           {/* Terminal Console Logs */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 h-[360px] overflow-y-auto custom-scrollbar font-mono text-xs space-y-2">
+          <div ref={logContainerRef} className="bg-slate-950 p-4 rounded-xl border border-slate-800 h-[360px] overflow-y-auto custom-scrollbar font-mono text-xs space-y-2">
             {logs.map((logItem, idx) => (
               <div key={idx} className="flex items-start gap-2 leading-relaxed">
-                <span className="text-slate-500 text-[10px] pt-0.5">{logItem.time}</span>
+                <span className="text-slate-400 text-xs pt-0.5">{logItem.time}</span>
                 <span
                   className={
                     logItem.type === 'exec'
@@ -796,7 +913,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   宿主机 GUI 自动化全屏超清画板 (CDP Screencast High-Res Stream)
                 </h3>
-                <p className="text-xs text-slate-400 font-mono">
+                <p className="text-sm text-slate-400 font-mono">
                   目标系统: {targetUrl} | 80FPS Chrome DevTools Protocol Sync
                 </p>
               </div>
@@ -827,7 +944,7 @@ export const LiveRunnerView = ({ currentTest, onTestFinished, activeTarget }) =>
               />
             ) : (
               <div className="text-center text-slate-400 font-mono text-sm space-y-3 p-8">
-                <Icon name="monitor" size={48} className="mx-auto text-slate-600 animate-pulse" />
+                <Icon name="monitor" size={48} className="mx-auto text-slate-500 animate-pulse" />
                 <p>等待物理桌面浏览器调起并推流...</p>
               </div>
             )}

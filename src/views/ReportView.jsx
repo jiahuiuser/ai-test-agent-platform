@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icon } from '../components/Icons';
+import { DEFAULT_TARGET_URL, DEFAULT_TARGET_PASS } from '../config';
 
 export const ReportView = ({ lastTestResult, onReRun }) => {
   // 真实执行结果存在（含步骤明细）时，用真实数据渲染；否则回退到内置占位
@@ -43,9 +44,9 @@ export const ReportView = ({ lastTestResult, onReRun }) => {
     stepDetails: hasReal
       ? realSteps
       : [
-          { id: 1, name: '启动 Playwright Chromium 并加载应用 http://192.168.1.24/login', status: 'PASS', time: '240ms', screenshot: 'Login Page Loaded' },
+          { id: 1, name: '启动 Playwright Chromium 并加载应用 {DEFAULT_TARGET_URL}', status: 'PASS', time: '240ms', screenshot: 'Login Page Loaded' },
           { id: 2, name: '填入测试用户名 input[placeholder="用户名"] (admin)', status: 'PASS', time: '180ms', screenshot: 'Username Input' },
-          { id: 3, name: '填入测试密码 input[placeholder="密码"] (aoni301189)', status: 'PASS', time: '150ms', screenshot: 'Password Input' },
+          { id: 3, name: '填入测试密码 input[placeholder="密码"] ({DEFAULT_TARGET_PASS})', status: 'PASS', time: '150ms', screenshot: 'Password Input' },
           { id: 4, name: '点击提交按钮 button.login-btn 并监听 POST /api/auth/login', status: 'PASS', time: '310ms', screenshot: 'Login Submitted' },
           { id: 5, name: '断言 Token 存盘与路由跳转至 /dashboard', status: 'PASS', time: '120ms', screenshot: 'Dashboard Redirected' }
         ]
@@ -54,36 +55,36 @@ export const ReportView = ({ lastTestResult, onReRun }) => {
   const stepColText = (s) => s.detail || s.screenshot || '';
 
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-5 animate-fadeIn">
       {/* Report Header Card */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div className="space-y-1">
+      <div className="glass-panel p-4 rounded-xl border border-slate-800/80 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
+          <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold font-mono">
                 {defaultReport.status}
               </span>
-              <h2 className="text-lg font-bold text-white tracking-tight">{defaultReport.testName}</h2>
+              <h1 className="text-lg font-bold text-white tracking-tight">{defaultReport.testName}</h1>
             </div>
             <p className="text-xs text-slate-400">
               执行时间戳: {defaultReport.timestamp} · 核心引擎: Playwright GUI & Pytest REST Worker
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={() => alert('报告 PDF / HTML 导出一键完成！')}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs font-medium transition flex items-center gap-1.5"
             >
               <Icon name="download" size={14} className="text-cyan-400" />
-              导出测试报告
+              <span>导出测试报告</span>
             </button>
             <button
               onClick={onReRun}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-xs shadow-lg transition flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-xs shadow-md shadow-cyan-500/20 transition flex items-center gap-1.5 active:scale-95 shrink-0"
             >
               <Icon name="refresh" size={14} />
-              重新跑测此报告用例
+              <span>重新跑测用例</span>
             </button>
           </div>
         </div>
@@ -91,22 +92,22 @@ export const ReportView = ({ lastTestResult, onReRun }) => {
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
           <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">测试步骤通过率</span>
+            <span className="text-sm text-slate-400 block">测试步骤通过率</span>
             <span className="text-xl font-extrabold text-emerald-400 font-mono">{defaultReport.passRate}</span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">总执行耗时</span>
+            <span className="text-sm text-slate-400 block">总执行耗时</span>
             <span className="text-xl font-extrabold text-cyan-300 font-mono">{defaultReport.duration}</span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">元素自愈 (Self-Healing)</span>
+            <span className="text-sm text-slate-400 block">元素自愈 (Self-Healing)</span>
             <span className="text-xl font-extrabold text-indigo-300 font-mono">{defaultReport.healedCount} 次</span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-[11px] text-slate-400 block">断言校验节点</span>
+            <span className="text-sm text-slate-400 block">断言校验节点</span>
             <span className={`text-xl font-extrabold font-mono ${defaultReport.failedSteps > 0 ? 'text-rose-400' : 'text-purple-300'}`}>{defaultReport.passedSteps} / {defaultReport.totalSteps} OK</span>
           </div>
         </div>
@@ -121,7 +122,7 @@ export const ReportView = ({ lastTestResult, onReRun }) => {
             </div>
             <div>
               <h3 className="font-bold text-sm text-white">AI 智能归因与错误根因诊断 (Root Cause Analysis - RCA)</h3>
-              <p className="text-xs text-slate-400">大模型推理置信度: <span className="font-mono text-cyan-300 font-bold">{defaultReport.aiAnalysis.confidence}</span></p>
+              <p className="text-sm text-slate-400">大模型推理置信度: <span className="font-mono text-cyan-300 font-bold">{defaultReport.aiAnalysis.confidence}</span></p>
             </div>
           </div>
           <span className="px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 text-xs font-semibold">
@@ -146,7 +147,7 @@ export const ReportView = ({ lastTestResult, onReRun }) => {
       <div className="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
         <h3 className="font-bold text-sm text-slate-100 flex items-center justify-between">
           <span>用例链式步骤执行报告 (Step Breakdown)</span>
-          <span className="text-xs font-mono text-cyan-400">Target: http://192.168.1.24/login</span>
+          <span className="text-xs font-mono text-cyan-400">Target: {DEFAULT_TARGET_URL}</span>
         </h3>
 
         <div className="overflow-x-auto">
@@ -166,12 +167,12 @@ export const ReportView = ({ lastTestResult, onReRun }) => {
                   <td className="py-3 font-sans font-semibold text-slate-200">
                     {s.name}
                     {stepColText(s) && (
-                      <span className="block text-[10px] text-slate-500 font-mono">{stepColText(s)}</span>
+                      <span className="block text-sm text-slate-400 font-mono">{stepColText(s)}</span>
                     )}
                   </td>
                   <td className="py-3 text-slate-400">{s.time}</td>
                   <td className="py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                       s.status === 'PASS'
                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                         : 'bg-rose-500/10 text-rose-400 border-rose-500/30'

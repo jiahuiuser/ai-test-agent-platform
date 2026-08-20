@@ -38,58 +38,54 @@ export const DashboardView = ({ onNavigate, onStartTest, historicalTasks }) => {
   ];
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Top Banner / Hero */}
-      <div className="glass-panel rounded-2xl p-6 relative overflow-hidden border border-slate-800">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-indigo-600/10 via-cyan-500/5 to-transparent pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
-              <Icon name="sparkles" size={14} className="text-indigo-400" />
-              <span>AI 软件测试 Agent 平台 v2.5 已准备就绪</span>
-            </div>
-            <h2 className="text-2xl font-bold text-white tracking-tight">
-              自然语言驱动 Web UI 与 Restful API 全自动化测试
-            </h2>
-            <p className="text-slate-400 text-xs leading-relaxed">
-              支持上传源码 AST 扫描、包含 Swagger 接口分析与 DOM 可视化提取。仅需输入一句话需求，即刻完成 Agent 用例规划、Playwright 自动化代码生成、端到端实时执行与 AI 根因诊断报告。
-            </p>
+    <div className="space-y-5 animate-fadeIn">
+      {/* View Header Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-4 rounded-xl border border-slate-800/80">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-bold text-white tracking-tight">全局测试概览与系统监控</h1>
+            <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[10px] font-mono font-semibold">
+              v2.5 Ready
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => onNavigate('inspector')}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-2"
-            >
-              <Icon name="search" size={15} className="text-cyan-400" />
-              扫描 DOM / 源码
-            </button>
-            <button
-              onClick={() => onNavigate('planner')}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 transition flex items-center gap-2"
-            >
-              <Icon name="bot" size={16} />
-              自然语言创建测试
-            </button>
-          </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            自然语言驱动 Web UI (Playwright) 与 REST API (Pytest) 自动化跑测与 Agent 元素自愈监控
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            onClick={() => onNavigate('inspector')}
+            className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium transition flex items-center gap-1.5"
+          >
+            <Icon name="search" size={14} className="text-cyan-400" />
+            <span>AST/DOM 解析</span>
+          </button>
+          <button
+            onClick={() => onNavigate('planner')}
+            className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 via-indigo-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/20 transition flex items-center gap-1.5 active:scale-95"
+          >
+            <Icon name="bot" size={14} />
+            <span>AI 创建测试</span>
+          </button>
         </div>
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {metrics.map((m, idx) => (
           <div
             key={idx}
-            className="glass-panel p-5 rounded-xl border border-slate-800/80 hover:border-slate-700 transition"
+            className="glass-panel p-4 rounded-xl border border-slate-800/80 glass-panel-hover transition"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs text-slate-400 font-medium">{m.title}</span>
-              <div className={`p-2 rounded-lg border ${m.bgColor}`}>
-                <Icon name={m.icon} size={18} className={m.color} />
+              <div className={`p-1.5 rounded-lg border ${m.bgColor}`}>
+                <Icon name={m.icon} size={16} className={m.color} />
               </div>
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-2xl font-extrabold text-white tracking-tight">{m.value}</span>
-              <span className="text-[11px] text-slate-400">{m.change}</span>
+            <div className="mt-2.5 flex items-baseline justify-between">
+              <span className="text-xl font-extrabold text-white tracking-tight">{m.value}</span>
+              <span className="text-[11px] text-slate-400 font-mono">{m.change}</span>
             </div>
           </div>
         ))}
@@ -134,24 +130,24 @@ export const DashboardView = ({ onNavigate, onStartTest, historicalTasks }) => {
                       </div>
                     </td>
                     <td className="py-3 text-slate-400">
-                      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">
+                      <span className="px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-mono text-xs">
                         {t.mode}
                       </span>
                     </td>
                     <td className="py-3">
                       {t.healed ? (
-                        <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 text-[10px] flex items-center gap-1 w-max">
+                        <span className="px-2.5 py-1 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 text-xs flex items-center gap-1 w-max">
                           <Icon name="shieldCheck" size={12} className="text-indigo-400" />
                           已自动自愈 ({t.healedCount})
                         </span>
                       ) : (
-                        <span className="text-slate-500 text-[11px]">保持原貌</span>
+                        <span className="text-slate-400 text-sm">保持原貌</span>
                       )}
                     </td>
                     <td className="py-3 font-mono text-slate-300">{t.duration}</td>
                     <td className="py-3">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                           t.status === 'PASSED'
                             ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
                             : 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
@@ -163,7 +159,7 @@ export const DashboardView = ({ onNavigate, onStartTest, historicalTasks }) => {
                     <td className="py-3 text-right">
                       <button
                         onClick={() => onStartTest(t)}
-                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-medium transition text-[11px]"
+                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-medium transition text-sm"
                       >
                         重放用例
                       </button>
@@ -217,7 +213,7 @@ export const DashboardView = ({ onNavigate, onStartTest, historicalTasks }) => {
           {/* Preset Capabilities List */}
           <div className="pt-2">
             <h4 className="text-xs font-semibold text-slate-400 mb-2">已支持能力与调度层:</h4>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div className="p-2 rounded bg-slate-900 border border-slate-800 text-slate-300 flex items-center gap-1.5">
                 <Icon name="check" size={13} className="text-emerald-400" />
                 <span>Web DOM 选择器提取</span>

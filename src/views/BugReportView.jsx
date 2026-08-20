@@ -1,9 +1,9 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import ALL_TEST_CASES from '../test_cases/all_test_cases';
 import { Icon } from '../components/Icons';
-import { BUG_DETAIL_MAP, bugGrade, bugLabels } from './bugDetails';
+import { bugGrade, bugLabels } from './bugDetails';
 
-const GITLAB_BASE = 'http://10.10.250.218';
+const GITLAB_BASE = import.meta.env.VITE_GITLAB_BASE || 'http://127.0.0.1';
 const GITLAB_PROJECT = 'aoniclaw/ai-agent-os';
 // Runner Server 代理：GitLab 请求全部经本机 8891 转发，规避浏览器 CORS 限制
 const RUNNER_BASE = `${window.location.protocol}//${window.location.hostname}:8891`;
@@ -25,33 +25,53 @@ function BugCardView({ bug, selected, onSelect, submitted, detail }) {
     <button onClick={onSelect}
       className={`w-full text-left p-4 rounded-lg border transition-all ${selected ? 'border-cyan-500/60 bg-cyan-500/5' : 'border-slate-800 hover:border-slate-600 bg-slate-900/40'}`}>
       <div className="flex items-center gap-2 mb-1">
-        <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${SEV_COLOR[g.severityLabel]}`}>{g.severityLabel}</span>
-        <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${PRI_COLOR[g.priorityLabel]}`}>优先级:{g.priorityLabel}</span>
-        <span className="text-xs text-slate-500 font-mono">{bug.id}</span>
-        {submitted && <span className="ml-auto px-2 py-0.5 rounded text-[10px] bg-green-500/20 text-green-400 border border-green-500/30 font-mono">已提交</span>}
+        <span className={`px-2.5 py-1 rounded text-xs font-mono font-bold border ${SEV_COLOR[g.severityLabel]}`}>{g.severityLabel}</span>
+        <span className={`px-2.5 py-1 rounded text-xs font-mono font-bold border ${PRI_COLOR[g.priorityLabel]}`}>优先级:{g.priorityLabel}</span>
+        <span className="text-sm text-slate-400 font-mono">{bug.id}</span>
+        {submitted && <span className="ml-auto px-2.5 py-1 rounded text-xs bg-green-500/20 text-green-400 border border-green-500/30 font-mono">已提交</span>}
       </div>
       <div className="text-sm font-medium text-slate-200">{detail?.title || bug.name}</div>
-      <div className="text-xs text-slate-500 mt-1">{detail?.module} · {detail?.endpoint}</div>
+      <div className="text-sm text-slate-400 mt-1">{detail?.module} · {detail?.endpoint}</div>
     </button>
   );
 }
 
 export function BugReportView() {
-  const bugCases = ALL_TEST_CASES.filter(tc => tc.id.startsWith('BUG-'));
+  // 只展示"真实跑出来的 bug"（用例失败时由大模型自动生成并关联用例）
+  const [autoBugs, setAutoBugs] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [gitlabUrl, setGitlabUrl] = useState(GITLAB_BASE);
   const [gitlabProject, setGitlabProject] = useState(GITLAB_PROJECT);
-  const [gitlabUser, setGitlabUser] = useState('tangjiahui');
-  const [gitlabPass, setGitlabPass] = useState('jiahui123');
+  const [gitlabUser, setGitlabUser] = useState('');
+  const [gitlabPass, setGitlabPass] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submittedIds, setSubmittedIds] = useState(() => {
     try { return JSON.parse(localStorage.getItem('submitted_bugs') || '[]'); } catch { return []; }
   });
   const [log, setLog] = useState([]);
   const [status, setStatus] = useState('idle');
+  const [llmState, setLlmState] = useState('loading');
 
-  const selectedBug = bugCases.find(b => b.id === selectedId);
-  const selectedDetail = selectedBug ? BUG_DETAIL_MAP[selectedBug.id] : null;
+  // 拉取自动生成的 bug（关联用例，由大模型写出）
+  const refreshAutoBugs = useCallback(async () => {
+    try {
+      const r = await fetch(`${RUNNER_BASE}/api/bugs`);
+      const d = await r.json();
+      setAutoBugs(Array.isArray(d.bugs) ? d.bugs : []);
+      setLlmState('ok');
+    } catch (e) {
+      setLlmState('error');
+      setAutoBugs([]);
+    }
+  }, []);
+  useEffect(() => { refreshAutoBugs(); }, [refreshAutoBugs]);
+
+  // 展示列表：仅真实跑出来的自动生成 bug
+  const bugCaseList = autoBugs.map(b => ({ id: b.id, name: b.title || b.name, target: b.endpoint || '', type: 'API', source: 'auto' }));
+
+  const selectedBug = bugCaseList.find(b => b.id === selectedId);
+  const selectedAuto = selectedBug?.source === 'auto' ? autoBugs.find(b => b.id === selectedId) : null;
+  const selectedDetail = selectedAuto || null;
 
   const addLog = (msg, type = 'info') => {
     setLog(prev => [...prev, { msg, type, time: new Date().toLocaleTimeString() }]);
@@ -128,13 +148,13 @@ export function BugReportView() {
   };
 
   const submitAll = async () => {
-    const unsubmitted = bugCases.filter(b => !submittedIds.includes(b.id));
+    const unsubmitted = bugCaseList.filter(b => !submittedIds.includes(b.id));
     if (!unsubmitted.length) { addLogRef('[INFO] 所有 Bug 已提交', 'info'); return; }
     const session = await gitlabLogin(gitlabUser, gitlabPass, gitlabUrl, addLogRef);
     if (!session) return;
     for (const bug of unsubmitted) {
-      const detail = BUG_DETAIL_MAP[bug.id];
-      if (!detail) continue;
+      const detail = autoBugs.find(b => b.id === bug.id);
+      if (!detail) { addLogRef(`SKIP ${bug.id}: 无详情`, 'error'); continue; }
       setSelectedId(bug.id);
       try {
         const r = await fetch(`${RUNNER_BASE}/api/gitlab/issues`, {
@@ -157,38 +177,43 @@ export function BugReportView() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-4">
+    <div className="space-y-5">
+      <div className="flex items-center justify-between flex-wrap gap-4 glass-panel p-4 rounded-xl border border-slate-800/80">
         <div>
-          <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <Icon name="bug" size={22} className="text-red-400" />
+          <h1 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+            <Icon name="bug" size={20} className="text-rose-400" />
             Bug 提交中心
-            <span className="text-xs text-slate-500 font-mono ml-2">GitLab Issue 同步</span>
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">审查已发现的 Bug 详情，确认无误后提交到 GitLab Issue Tracker</p>
+            <span className="text-xs text-slate-400 font-mono ml-1 font-normal">GitLab Issue 同步</span>
+          </h1>
+          <p className="text-xs text-slate-400 mt-0.5">审查已发现的 Bug 详情，确认无误后提交到 GitLab Issue Tracker</p>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-mono text-slate-500">{submittedIds.length}/{bugCases.length} 已提交</span>
-          <button onClick={submitAll} disabled={submitting || submittedIds.length === bugCases.length}
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs font-mono text-slate-400">{submittedIds.length}/{bugCaseList.length} 已提交</span>
+          {llmState === 'ok' && autoBugs.length > 0 && (
+            <span className="text-xs font-mono text-cyan-400">{autoBugs.length} 条为用例自动生成</span>
+          )}
+          <button onClick={submitAll} disabled={submitting || submittedIds.length === bugCaseList.length}
             className="px-4 py-2 bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold rounded-lg disabled:opacity-40 transition">一键全部提交</button>
         </div>
       </div>
 
       <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
-        <label className="flex flex-col gap-1"><span className="text-[10px] text-slate-500 font-mono">GitLab 地址</span>
-          <input value={gitlabUrl} onChange={e => setGitlabUrl(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs" /></label>
-        <label className="flex flex-col gap-1"><span className="text-[10px] text-slate-500 font-mono">项目路径</span>
-          <input value={gitlabProject} onChange={e => setGitlabProject(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs" /></label>
-        <label className="flex flex-col gap-1"><span className="text-[10px] text-slate-500 font-mono">用户名</span>
-          <input value={gitlabUser} onChange={e => setGitlabUser(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs" /></label>
-        <label className="flex flex-col gap-1"><span className="text-[10px] text-slate-500 font-mono">密码</span>
-          <input type="password" value={gitlabPass} onChange={e => setGitlabPass(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs" /></label>
+        <label className="flex flex-col gap-1"><span className="text-sm text-slate-400 font-mono">GitLab 地址</span>
+          <input value={gitlabUrl} onChange={e => setGitlabUrl(e.target.value)} className="bg-slate-950 border border-slate-600 rounded px-2 py-1 text-xs" /></label>
+        <label className="flex flex-col gap-1"><span className="text-sm text-slate-400 font-mono">项目路径</span>
+          <input value={gitlabProject} onChange={e => setGitlabProject(e.target.value)} className="bg-slate-950 border border-slate-600 rounded px-2 py-1 text-xs" /></label>
+        <label className="flex flex-col gap-1"><span className="text-sm text-slate-400 font-mono">用户名</span>
+          <input value={gitlabUser} onChange={e => setGitlabUser(e.target.value)} className="bg-slate-950 border border-slate-600 rounded px-2 py-1 text-xs" /></label>
+        <label className="flex flex-col gap-1"><span className="text-sm text-slate-400 font-mono">密码</span>
+          <input type="password" value={gitlabPass} onChange={e => setGitlabPass(e.target.value)} className="bg-slate-950 border border-slate-600 rounded px-2 py-1 text-xs" /></label>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-1 space-y-2 max-h-[78vh] overflow-y-auto custom-scrollbar pr-1">
-          {bugCases.map(bug => (
-            <BugCardView key={bug.id} bug={bug} detail={BUG_DETAIL_MAP[bug.id]} selected={selectedId === bug.id}
+          {bugCaseList.map(bug => (
+            <BugCardView key={bug.id} bug={bug}
+              detail={autoBugs.find(b => b.id === bug.id)}
+              selected={selectedId === bug.id}
               onSelect={() => setSelectedId(bug.id)} submitted={submittedIds.includes(bug.id)} />
           ))}
         </div>
@@ -200,12 +225,12 @@ export function BugReportView() {
                 <div className="min-w-0">
                   <h3 className="text-lg font-bold text-slate-100">{selectedDetail.title}</h3>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                    <span className={`px-2.5 py-1 rounded text-xs font-mono font-bold border ${
                       SEV_COLOR[bugGrade(selectedDetail.severity).severityLabel]}`}>{bugGrade(selectedDetail.severity).severityLabel}</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                    <span className={`px-2.5 py-1 rounded text-xs font-mono font-bold border ${
                       PRI_COLOR[bugGrade(selectedDetail.severity).priorityLabel]}`}>优先级:{bugGrade(selectedDetail.severity).priorityLabel}</span>
-                    <span className="text-xs text-slate-500">{selectedDetail.module}</span>
-                    <span className="text-xs text-slate-600 font-mono">{selectedDetail.endpoint}</span>
+                    <span className="text-sm text-slate-400">{selectedDetail.module}</span>
+                    <span className="text-sm text-slate-500 font-mono">{selectedDetail.endpoint}</span>
                   </div>
                 </div>
                 <button onClick={submitSingle} disabled={submitting || submittedIds.includes(selectedId)}
@@ -214,59 +239,80 @@ export function BugReportView() {
                     : 'bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white'}`}>
                   {submittedIds.includes(selectedId) ? '已提交' : '提交到 GitLab'}
                 </button>
+                {selectedAuto && (
+                  <button
+                    onClick={async () => {
+                      try {
+                        await fetch(`${RUNNER_BASE}/api/bugs/${encodeURIComponent(selectedAuto.id)}`, { method: 'DELETE' });
+                        await refreshAutoBugs();
+                        setSelectedId(null);
+                      } catch (e) {}
+                    }}
+                    className="px-3 py-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800 transition"
+                  >删除</button>
+                )}
               </div>
+
+              {selectedAuto && (
+                <div className="bg-cyan-950/40 border border-cyan-800/40 rounded-lg p-3 text-xs mb-1">
+                  <span className="text-cyan-400 font-mono">🔗 关联用例:</span>{' '}
+                  <span className="text-slate-200 font-mono">{selectedAuto.testName || selectedAuto.testId || '未知'}</span>
+                  <span className="text-slate-500 ml-2">({selectedAuto.testId})</span>
+                  <span className="text-slate-500 ml-2">· 由大模型自动生成</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div className="bg-slate-950/60 rounded-lg p-3 border border-slate-800/50">
-                  <div className="text-[10px] text-slate-500 font-mono mb-1">期望结果</div>
+                  <div className="text-sm text-slate-400 font-mono mb-1">期望结果</div>
                   <div className="text-green-400 text-xs">{selectedDetail.expected}</div>
                 </div>
                 <div className="bg-slate-950/60 rounded-lg p-3 border border-slate-800/50">
-                  <div className="text-[10px] text-slate-500 font-mono mb-1">实际结果</div>
+                  <div className="text-sm text-slate-400 font-mono mb-1">实际结果</div>
                   <div className="text-red-400 text-xs">{selectedDetail.actual}</div>
                 </div>
               </div>
 
               <div className="bg-slate-950/60 rounded-lg p-3 border border-slate-800/50">
-                <div className="text-[10px] text-slate-500 font-mono mb-2">复现步骤 / UI 操作</div>
-                <ol className="text-xs text-slate-300 space-y-1">
+                <div className="text-sm text-slate-400 font-mono mb-2">复现步骤 / UI 操作</div>
+                <ol className="text-sm text-slate-300 space-y-1">
                   {selectedDetail.steps.map((s, i) => (<li key={i} className="flex gap-2"><span className="text-cyan-500 font-mono">{i + 1}.</span>{s}</li>))}
                 </ol>
               </div>
 
               <div className="bg-slate-950/60 rounded-lg p-3 border border-slate-800/50">
-                <div className="text-[10px] text-slate-500 font-mono mb-1">影响范围</div>
+                <div className="text-sm text-slate-400 font-mono mb-1">影响范围</div>
                 <div className="text-amber-400 text-xs">{selectedDetail.impact}</div>
               </div>
 
               <div className="bg-slate-950/60 rounded-lg p-3 border border-slate-800/50">
-                <div className="text-[10px] text-slate-500 font-mono mb-2">源码定位</div>
-                <div className="text-xs text-slate-300 mb-2">
-                  <span className="text-slate-500">可能出错文件:</span>{' '}
+                <div className="text-sm text-slate-400 font-mono mb-2">源码定位</div>
+                <div className="text-sm text-slate-300 mb-2">
+                  <span className="text-slate-400">可能出错文件:</span>{' '}
                   <code className="text-cyan-400 bg-cyan-500/10 px-1 rounded">{selectedDetail.sourceFile}</code>
                 </div>
-                <div className="text-xs text-slate-400 mb-2">{selectedDetail.sourceHint}</div>
-                <pre className="bg-slate-950 rounded p-3 text-[11px] text-green-400 font-mono overflow-x-auto border border-slate-800/50">{selectedDetail.codeSnippet}</pre>
+                <div className="text-sm text-slate-400 mb-2">{selectedDetail.sourceHint}</div>
+                <pre className="bg-slate-950 rounded p-3 text-sm text-green-400 font-mono overflow-x-auto border border-slate-800/50">{selectedDetail.codeSnippet}</pre>
               </div>
 
               <div className="bg-slate-950/60 rounded-lg p-3 border border-slate-800/50">
-                <div className="text-[10px] text-slate-500 font-mono mb-1">接口截图 / 日志</div>
-                <div className="text-xs text-slate-400 font-mono bg-slate-950 rounded p-2 border border-slate-800/30">{selectedDetail.screenshot}</div>
+                <div className="text-sm text-slate-400 font-mono mb-1">接口截图 / 日志</div>
+                <div className="text-sm text-slate-400 font-mono bg-slate-950 rounded p-2 border border-slate-800/30">{selectedDetail.screenshot}</div>
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-center h-64 text-slate-600 text-sm">← 选择左侧 Bug 查看详情</div>
+            <div className="flex items-center justify-center h-64 text-slate-500 text-sm">← 选择左侧 Bug 查看详情</div>
           )}
 
           <div className="mt-4 bg-slate-900/40 border border-slate-800/50 rounded-xl p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-slate-500 font-mono">提交日志</span>
-              {log.length > 0 && <button onClick={() => setLog([])} className="text-[10px] text-slate-600 hover:text-slate-400">清空</button>}
+              <span className="text-sm text-slate-400 font-mono">提交日志</span>
+              {log.length > 0 && <button onClick={() => setLog([])} className="text-sm text-slate-500 hover:text-slate-400">清空</button>}
             </div>
             <div className="max-h-48 overflow-y-auto custom-scrollbar space-y-1">
-              {log.length === 0 ? (<div className="text-xs text-slate-700">暂无日志</div>)
-                : log.map((l, i) => (<div key={i} className={`text-[11px] font-mono ${l.type === 'error' ? 'text-red-400' : l.type === 'exec' ? 'text-cyan-400' : 'text-slate-400'}`}>
-                  <span className="text-slate-600 mr-2">{l.time}</span>{l.msg}
+              {log.length === 0 ? (<div className="text-xs text-slate-500">暂无日志</div>)
+                : log.map((l, i) => (<div key={i} className={`text-sm font-mono ${l.type === 'error' ? 'text-red-400' : l.type === 'exec' ? 'text-cyan-400' : 'text-slate-400'}`}>
+                  <span className="text-slate-500 mr-2">{l.time}</span>{l.msg}
                 </div>))}
             </div>
           </div>

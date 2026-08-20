@@ -17,3 +17,7 @@ test_auth*.mjs
 test_page.cjs
 src/p_deploy.cjs
 src/probe_user.cjs
+source_repos/
+.source_registry.json
+*.bak_*
+*~$*

@@ -27,7 +27,7 @@ export const BUG_DETAIL_MAP_PART1 = {
     endpoint: 'GET /api/v1/gpu-slices/{gpu_index}/busy',
     sourceFile: 'app/api/v1/gpu_slices.py - busy() 缺少边界检查与异常捕获',
     sourceHint: 'GPU 索引越界或 gpu 对象未初始化时，未捕获异常直接冒泡到 500。',
-    steps: ['使用管理员账号 admin/aoni301189 登录 AI-Agent-OS 平台', '调用 GET /api/v1/gpu-slices/0/busy 携带 Bearer Token', '观察返回状态码', '分别尝试 gpu_index=0/1/999，均返回 500 Internal Server Error'],
+    steps: ['使用管理员账号登录 AI-Agent-OS 平台', '调用 GET /api/v1/gpu-slices/0/busy 携带 Bearer Token', '观察返回状态码', '分别尝试 gpu_index=0/1/999，均返回 500 Internal Server Error'],
     expected: '返回 200 + {"busy": true/false}；不存在的 GPU 索引返回 404',
     actual: '所有 gpu_index 参数均返回 500 Internal Server Error',
     impact: 'GPU 切片管理页无法判断 GPU 是否繁忙，核心功能不可用',

@@ -48,8 +48,8 @@ export const Navigation = ({ activeTab, setActiveTab, taskStats }) => {
   ];
 
   return (
-    <div className="bg-slate-950/80 border-b border-slate-800/80 px-6 pt-2 flex items-center justify-between overflow-x-auto custom-scrollbar w-full">
-      <div className="flex items-center gap-1 w-full">
+    <div className="bg-slate-950/80 border-b border-slate-800/80 px-6 pt-2 flex items-center justify-center overflow-x-auto custom-scrollbar w-full">
+      <div className="flex items-center gap-1 w-full max-w-screen-2xl">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -58,18 +58,18 @@ export const Navigation = ({ activeTab, setActiveTab, taskStats }) => {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-3 rounded-t-xl text-xs font-bold transition flex items-center gap-2 border-t border-x border-b-0 relative ${
                 isActive
-                  ? 'bg-slate-900 text-cyan-400 border-slate-700 shadow-lg shadow-cyan-500/5 z-10'
+                  ? 'bg-slate-900 text-cyan-400 border-slate-600 shadow-lg shadow-cyan-500/5 z-10'
                   : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-900/50'
               }`}
             >
-              <Icon name={tab.icon} size={15} className={isActive ? 'text-cyan-400' : 'text-slate-500'} />
+              <Icon name={tab.icon} size={15} className={isActive ? 'text-cyan-400' : 'text-slate-400'} />
               <span>{tab.label}</span>
               {tab.badge && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-mono ${
                     isActive
                       ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                      : 'bg-slate-900 text-slate-500 border border-slate-800'
+                      : 'bg-slate-900 text-slate-400 border border-slate-800'
                   }`}
                 >
                   {tab.badge}

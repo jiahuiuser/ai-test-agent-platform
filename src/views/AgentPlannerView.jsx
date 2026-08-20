@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Icon } from '../components/Icons';
+import { DEFAULT_TARGET_URL, DEFAULT_TARGET_USER, DEFAULT_TARGET_PASS } from '../config';
 
 export const AgentPlannerView = ({ onRunGeneratedTest, activeTarget }) => {
   const [promptInput, setPromptInput] = useState('登录，点击专家模式，然后点击模型管理，再点击扫描，点击Qwen3-VL-8B-Instruct的模型详情，点击X或者关闭，点击Qwen3.5-0.8B的模型详情');
@@ -91,9 +92,9 @@ export const AgentPlannerView = ({ onRunGeneratedTest, activeTarget }) => {
 你是一个顶级 AI QA 自动化专家。请根据以下目标系统的领域知识库与规范，分析用户的自然语言指令，推演 DOM 逻辑并导出标准的 Playwright TS 代码。
 
 ## 1. 目标系统基础设施 (Infrastructure)
-- 登录页面 URL: http://192.168.1.24/login
-- 预设认证凭据: 用户名 "admin", 密码 "aoni301189"
-- 登录交互规则: page.locator('input[placeholder="用户名"]').fill('admin'); page.locator('input[placeholder="密码"]').fill('aoni301189'); page.locator('button.login-btn').click();
+- 登录页面 URL: <TARGET_URL>（项目配置的测试目标地址，运行时由 activeTarget 提供）
+- 预设认证凭据: 用户名 <TARGET_USER>, 密码 <TARGET_PASS>（运行时由 activeTarget/环境变量提供）
+- 登录交互规则: page.locator('input[placeholder="用户名"]').fill('<TARGET_USER>'); page.locator('input[placeholder="密码"]').fill('<TARGET_PASS>'); page.locator('button.login-btn').click();
 
 ## 2. 模式与导航定位法则 (Navigation Rules)
 - 专家模式: .mode-card nth:1 (重定向至 /dashboard，有完整侧边栏)
@@ -142,9 +143,9 @@ export const AgentPlannerView = ({ onRunGeneratedTest, activeTarget }) => {
  */
 test('AI Agent 同名按键层级消歧与弹窗解封测试', async ({ page }) => {
   // 1. 提交凭据
-  await page.goto('http://192.168.1.24/login');
+  await page.goto('<TARGET_URL>');
   await page.locator('input[placeholder="用户名"]').fill('admin');
-  await page.locator('input[placeholder="密码"]').fill('aoni301189');
+  await page.locator('input[placeholder="密码"]').fill('<TARGET_PASS>');
   
   const responsePromise = page.waitForResponse(r => r.url().includes('/api/v1/auth/login') && r.status() === 200, { timeout: 10000 });
   await page.locator('button.login-btn').click();
@@ -152,7 +153,7 @@ test('AI Agent 同名按键层级消歧与弹窗解封测试', async ({ page }) 
   
   // 2. 点击【专家模式】
   await page.locator('.mode-card').filter({ hasText: '专家模式' }).click();
-  await expect(page).toHaveURL('http://192.168.1.24/dashboard');
+  await expect(page).toHaveURL('<TARGET_ORIGIN>/dashboard');
   
   // 3. 点击【模型管理】
   await page.locator('.el-menu-item, .nav-item, a, button').filter({ hasText: '模型' }).click();
@@ -185,8 +186,8 @@ import requests
  * Pytest REST API 多模型测试套件
  */
 def test_models_multi_qwen_detail_api_suite():
-    url = "http://192.168.1.24/api/v1/auth/login"
-    payload = { "username": "admin", "password": "aoni301189" }
+    url = "<TARGET_ORIGIN>/api/v1/auth/login"
+    payload = { "username": "<TARGET_USER>", "password": "<TARGET_PASS>" }
     headers = { "Content-Type": "application/json" }
     
     res = requests.post(url, json=payload, headers=headers)
@@ -195,7 +196,7 @@ def test_models_multi_qwen_detail_api_suite():
     assert token is not None
     
     auth_headers = { "Authorization": f"Bearer {token}" }
-    models_res = requests.get("http://192.168.1.24/api/v1/models/", headers=auth_headers)
+    models_res = requests.get("<TARGET_ORIGIN>/api/v1/models/", headers=auth_headers)
     assert models_res.status_code in [200, 404]`
   };
 
@@ -206,9 +207,10 @@ def test_models_multi_qwen_detail_api_suite():
     const cleanPrompt = input.trim();
     const timestamp = new Date().toLocaleString();
 
-    const targetUrl = activeTarget?.url || 'http://192.168.1.24/login';
-    const userVal = 'admin';
-    const passVal = 'aoni301189';
+    const targetUrl = activeTarget?.url || DEFAULT_TARGET_URL;
+    const targetOrigin = activeTarget?.url ? (() => { try { return new URL(activeTarget.url).origin; } catch { return new URL(DEFAULT_TARGET_URL).origin; } })() : new URL(DEFAULT_TARGET_URL).origin;
+    const userVal = activeTarget?.username || DEFAULT_TARGET_USER;
+    const passVal = activeTarget?.password || DEFAULT_TARGET_PASS;
 
     const clauses = cleanPrompt.split(/[,，、\s]+|然后|再点击|接着|再/);
 
@@ -237,7 +239,7 @@ def test_models_multi_qwen_detail_api_suite():
     ];
 
     pyApiAsserts.push(`    # 步骤 1: 校验 POST /api/v1/auth/login
-    response = requests.post("http://192.168.1.24/api/v1/auth/login", json={"username": "${userVal}", "password": "${passVal}"}, timeout=10)
+    response = requests.post("${targetOrigin}/api/v1/auth/login", json={"username": "${userVal}", "password": "${passVal}"}, timeout=10)
     assert response.status_code == 200
     token = response.json().get("access_token")
     assert token is not None`);
@@ -254,7 +256,7 @@ def test_models_multi_qwen_detail_api_suite():
       if (text.includes('专家')) {
         compiledSteps.push(`  // 步骤 ${stepCounter++}: 点击【专家模式】
   await page.locator('.mode-card').filter({ hasText: '专家模式' }).click();
-  await expect(page).toHaveURL('http://192.168.1.24/dashboard');`);
+  await expect(page).toHaveURL('${targetUrl.replace(/\/[^/]*$/, '')}/dashboard');`);
         templateSteps.push({ action: 'waitFor', selector: '.mode-card', state: 'visible' }, { action: 'click', selector: '.mode-card', nth: 1 });
       } else if (text.includes('新手') || text.includes('简单')) {
         compiledSteps.push(`  // 步骤 ${stepCounter++}: 点击【新手模式】
@@ -379,7 +381,7 @@ ${pyApiAsserts.join('\n\n')}`;
 
       const res = await fetch(`${runnerBase}/api/agent/plan`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: promptInput, baseUrl, targetUrl: activeTarget?.url || '' })
+        body: JSON.stringify({ prompt: promptInput, baseUrl, targetUrl: activeTarget?.url || '', targetId: activeTarget?.id || '' })
       }).catch(() => null);
 
       if (res && res.ok) {
@@ -421,36 +423,36 @@ ${pyApiAsserts.join('\n\n')}`;
   return (
     <div className="space-y-6 animate-fadeIn w-full">
       {/* Header Banner */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex items-center justify-between w-full">
+      <div className="glass-panel p-4 rounded-xl border border-slate-800/80 flex items-center justify-between w-full">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 text-white shadow-lg shadow-cyan-500/20">
-            <Icon name="sparkles" size={20} />
+          <div className="p-2 rounded-lg bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 text-white shadow-md shadow-cyan-500/20 shrink-0">
+            <Icon name="sparkles" size={18} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h1 className="text-lg font-bold text-white flex items-center gap-2">
               AI 大模型 Agent 测试中心 (同名同功能按键上下文消歧)
-            </h2>
-            <p className="text-xs text-slate-400">
-              解决同名按键混淆：大模型推导 <code className="text-cyan-300">父容器 -&gt; 目标行 -&gt; 内部按钮</code> 嵌套定位，绝不误点同名按钮
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              解决同名按键混淆：大模型推导 <code className="text-cyan-300 font-mono">父容器 -&gt; 目标行 -&gt; 内部按钮</code> 嵌套定位，绝不误点同名按钮
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setShowDisambiguationModal(true)}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition flex items-center gap-1.5 shadow-sm"
+            className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-medium transition flex items-center gap-1.5 shadow-sm"
           >
-            <Icon name="sparkles" size={14} />
-            💡 同名按键消歧四大法则
+            <Icon name="sparkles" size={13} />
+            <span>消歧四大法则</span>
           </button>
 
           <button
             onClick={() => setShowSystemPromptModal(true)}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-purple-300 border border-purple-500/30 text-xs font-mono font-bold transition flex items-center gap-1.5 shadow-sm"
+            className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-purple-300 border border-purple-500/30 text-xs font-mono font-medium transition flex items-center gap-1.5 shadow-sm"
           >
-            <Icon name="fileCode" size={14} />
-            System Prompt
+            <Icon name="fileCode" size={13} />
+            <span>System Prompt</span>
           </button>
         </div>
       </div>
@@ -461,7 +463,7 @@ ${pyApiAsserts.join('\n\n')}`;
         <div className="lg:col-span-5 space-y-5">
           <div className="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <label className="text-sm font-bold text-slate-200 flex items-center gap-1.5">
                 <Icon name="fileCode" size={14} className="text-cyan-400" />
                 输入自然语言需求（大模型自动解析同名按键与父级作用域）:
               </label>
@@ -484,13 +486,13 @@ ${pyApiAsserts.join('\n\n')}`;
               value={promptInput}
               onChange={(e) => setPromptInput(e.target.value)}
               rows={4}
-              className="w-full bg-slate-950/80 p-3 rounded-xl border border-slate-800 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono leading-relaxed"
+              className="w-full bg-slate-950/80 p-3 rounded-xl border border-slate-800 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono leading-relaxed"
               placeholder="如：登录，点击专家模式，然后点击模型管理，再点击扫描，点击Qwen3-VL-8B-Instruct的模型详情，点击X或者关闭，点击Qwen3.5-0.8B的模型详情"
             />
 
             {/* Quick Preset Functional Tags */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-slate-400">🧠 同名按键嵌套消歧示例:</div>
+              <div className="text-sm font-bold text-slate-400">🧠 同名按键嵌套消歧示例:</div>
               <div className="flex flex-wrap gap-1.5">
                 {moduleQuickTags.map((tag, idx) => (
                   <button
@@ -498,7 +500,7 @@ ${pyApiAsserts.join('\n\n')}`;
                     onClick={() => {
                       setPromptInput(tag.prompt);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-[11px] text-cyan-300 border border-slate-800 hover:border-cyan-500/40 transition font-mono"
+                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-sm text-cyan-300 border border-slate-800 hover:border-cyan-500/40 transition font-mono"
                   >
                     + {tag.label}
                   </button>
@@ -507,7 +509,7 @@ ${pyApiAsserts.join('\n\n')}`;
             </div>
 
             <div className="flex items-center justify-between pt-2">
-              <span className="text-[11px] text-purple-400 font-mono">
+              <span className="text-sm text-purple-400 font-mono">
                 🧠 消歧原理: <code className="text-slate-300">父容器 -&gt; 目标行 -&gt; 内部按钮</code>
               </span>
 
@@ -530,9 +532,9 @@ ${pyApiAsserts.join('\n\n')}`;
                   <Icon name="sparkles" size={14} className="text-purple-400" />
                   AI 大模型思考链 (Chain-of-Thought)
                 </span>
-                <span className="text-[10px] text-emerald-400 font-bold">✓ 推导完成</span>
+                <span className="text-xs text-emerald-400 font-bold">✓ 推导完成</span>
               </div>
-              <div className="space-y-1.5 text-slate-300 leading-relaxed text-[11px]">
+              <div className="space-y-1.5 text-slate-300 leading-relaxed text-sm">
                 {llmThinkingProcess.map((step, idx) => (
                   <div key={idx} className="flex items-start gap-1.5">
                     <span className="text-purple-400 font-bold">{idx === 0 ? '►' : '•'}</span>
@@ -596,7 +598,7 @@ ${pyApiAsserts.join('\n\n')}`;
 
           {/* Generated Code Editor Box */}
           <div className="relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
-            <div className="bg-slate-900/80 px-4 py-2 border-b border-slate-800 text-[11px] font-mono text-slate-400 flex items-center justify-between">
+            <div className="bg-slate-900/80 px-4 py-2 border-b border-slate-800 text-sm font-mono text-slate-400 flex items-center justify-between">
               <span>
                 {activeCodeTab === 'playwright'
                   ? 'tests/e2e/login_auth.spec.ts'
@@ -605,7 +607,7 @@ ${pyApiAsserts.join('\n\n')}`;
               <span className="text-cyan-400 font-bold">Hierarchical Context Scoped</span>
             </div>
 
-            <pre className="p-4 font-mono text-xs text-slate-200 h-[360px] overflow-y-auto leading-relaxed custom-scrollbar selection:bg-cyan-500 selection:text-slate-950">
+            <pre className="p-4 font-mono text-sm text-slate-200 h-[360px] overflow-y-auto leading-relaxed custom-scrollbar selection:bg-cyan-500 selection:text-slate-950">
               {activeCodeTab === 'playwright'
                 ? generatedCode.playwrightCode
                 : generatedCode.pytestCode}
@@ -614,7 +616,7 @@ ${pyApiAsserts.join('\n\n')}`;
 
           {/* Bottom Execution Bar */}
           <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
-            <div className="text-xs text-slate-400 font-mono flex items-center gap-2">
+            <div className="text-sm text-slate-400 font-mono flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
               Skill 建模状态: <strong className="text-slate-200 font-sans">父级容器三级嵌套 Locator 对齐就绪</strong>
             </div>
@@ -633,7 +635,7 @@ ${pyApiAsserts.join('\n\n')}`;
       {/* DISAMBIGUATION METHOD MODAL */}
       {showDisambiguationModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="glass-panel p-6 rounded-2xl border border-slate-800 max-w-2xl w-full space-y-4 shadow-2xl">
+          <div className="glass-panel p-6 rounded-2xl border border-slate-800 max-w-4xl w-full space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2 text-cyan-300 font-bold text-sm">
                 <Icon name="sparkles" size={18} />
@@ -651,7 +653,7 @@ ${pyApiAsserts.join('\n\n')}`;
               <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
                 <div className="text-cyan-400 font-bold">1. 父容器作用域嵌套 (Hierarchical Parent Scoping) ★ 最推荐</div>
                 <p className="text-slate-400">大模型先圈定父组件容器（如 `运行中模型` 表格），再在容器内过滤特定行，最后定位行内的“详情”按钮：</p>
-                <div className="text-emerald-300 text-[11px] bg-slate-950 p-2 rounded">
+                <div className="text-emerald-300 text-sm bg-slate-950 p-2 rounded">
                   page.locator('.section-running').locator('.el-table__row').filter({ '{' } hasText: 'Qwen3.5-0.8B' { '}' }).locator('button:has-text("详情")')
                 </div>
               </div>
@@ -687,7 +689,7 @@ ${pyApiAsserts.join('\n\n')}`;
       {/* SYSTEM PROMPT KNOWLEDGE BASE MODAL */}
       {showSystemPromptModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="glass-panel p-6 rounded-2xl border border-slate-800 max-w-2xl w-full space-y-4 shadow-2xl">
+          <div className="glass-panel p-6 rounded-2xl border border-slate-800 max-w-4xl w-full space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2 text-purple-300 font-bold text-sm">
                 <Icon name="sparkles" size={18} />
@@ -701,7 +703,7 @@ ${pyApiAsserts.join('\n\n')}`;
               </button>
             </div>
 
-            <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-200 h-[380px] overflow-y-auto leading-relaxed custom-scrollbar selection:bg-purple-500 selection:text-white">
+            <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-sm font-mono text-slate-200 h-[380px] overflow-y-auto leading-relaxed custom-scrollbar selection:bg-purple-500 selection:text-white">
               {systemPromptTemplate}
             </pre>
 

@@ -7,7 +7,10 @@ export const Header = ({
   setLlmConfig,
   onQuickRun,
   activeTarget,
-  onOpenTargetManager
+  onOpenTargetManager,
+  breadcrumb = '全局测试概览',
+  isSidebarCollapsed,
+  toggleSidebar
 }) => {
   const [baseUrl, setBaseUrl] = useState(() => localStorage.getItem('llm_base_url') || '');
   const [apiKey, setApiKey] = useState(() => localStorage.getItem('llm_api_key') || '');
@@ -113,7 +116,7 @@ export const Header = ({
 
   const modalJSX = showConfigModal ? (
     <div className="fixed inset-0 z-[99999] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-      <div className="glass-panel w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-950 p-6 space-y-4 shadow-[0_0_50px_rgba(0,0,0,0.8)] my-auto max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <div className="glass-panel w-full max-w-lg rounded-2xl border border-slate-600 bg-slate-950 p-6 space-y-4 shadow-[0_0_50px_rgba(0,0,0,0.8)] my-auto max-h-[92vh] overflow-y-auto custom-scrollbar">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3 sticky top-0 bg-slate-950/90 backdrop-blur-sm z-10 pt-1">
           <div className="flex items-center gap-2">
             <Icon name="key" size={18} className="text-indigo-400" />
@@ -140,7 +143,7 @@ export const Header = ({
                 type="text"
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
-                className="w-full bg-slate-900 px-3 py-2.5 rounded-xl border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-900 px-3 py-2.5 rounded-xl border border-slate-600 text-slate-100 font-mono text-xs focus:outline-none focus:border-indigo-500"
                 placeholder="例如: http://10.10.250.219/v1 或 https://api.deepseek.com/v1"
               />
             </div>
@@ -152,7 +155,7 @@ export const Header = ({
                 type="password"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                className="w-full bg-slate-900 px-3 py-2.5 rounded-xl border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-900 px-3 py-2.5 rounded-xl border border-slate-600 text-slate-100 font-mono text-xs focus:outline-none focus:border-indigo-500"
                 placeholder="请输入您的 API Key (格式如 sk-xxxxxxxx)"
               />
             </div>
@@ -164,7 +167,7 @@ export const Header = ({
                 type="text"
                 value={modelName}
                 onChange={(e) => setModelName(e.target.value)}
-                className="w-full bg-slate-900 px-3 py-2.5 rounded-xl border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-900 px-3 py-2.5 rounded-xl border border-slate-600 text-slate-100 font-mono text-xs focus:outline-none focus:border-indigo-500"
                 placeholder="请输入您调用的模型名称 (如 DeepSeek-V4-Flash / deepseek-chat)"
               />
             </div>
@@ -236,68 +239,64 @@ export const Header = ({
   ) : null;
 
   return (
-    <header className="sticky top-0 z-40 glass-panel border-b border-slate-800 px-8 py-4 flex flex-wrap items-center justify-between gap-4 w-full">
-      {/* Brand & Logo */}
+    <header className="sticky top-0 z-20 bg-[#070a12]/90 backdrop-blur-md border-b border-slate-800/80 px-4 h-14 flex items-center justify-between gap-4 w-full shrink-0">
+      {/* Left: Sidebar Toggle + Breadcrumb */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 p-[1px] shadow-lg shadow-cyan-500/20">
-          <div className="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
-            <Icon name="bot" size={22} className="text-cyan-400 animate-pulse" />
-          </div>
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold bg-gradient-to-r from-white via-slate-200 to-cyan-300 bg-clip-text text-transparent">
-              AI 自动化测试 Agent 管理平台
-            </h1>
+        {toggleSidebar && (
+          <button
+            onClick={toggleSidebar}
+            className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 transition"
+            title={isSidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+          >
+            <Icon name={isSidebarCollapsed ? 'chevronRight' : 'chevronLeft'} size={16} />
+          </button>
+        )}
 
-            {/* 目标平台选择器 */}
-            <button
-              onClick={onOpenTargetManager}
-              className="group relative px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 flex items-center gap-1.5 font-mono hover:bg-indigo-500/20 transition"
-              title="点击管理目标平台"
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${activeTarget ? 'bg-emerald-400' : 'bg-amber-400'} ${activeTarget ? 'animate-ping' : ''}`}></span>
-              <span className="max-w-[120px] truncate">{activeTarget?.name || '未选择平台'}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-60 group-hover:opacity-100 shrink-0">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
-          </div>
-          <p className="text-xs text-slate-400 flex items-center gap-2">
-            <span>自然语言/语音需求解析 · Playwright Web UI & Pytest REST API 自动化生成与跑测</span>
-            {activeTarget && (
-              <span className="text-[10px] text-slate-500 font-mono hidden sm:inline">当前: {activeTarget.url}</span>
-            )}
-          </p>
+        {/* Dynamic Breadcrumbs */}
+        <div className="flex items-center gap-2 text-sm font-sans">
+          <span className="text-slate-400 font-medium text-xs">控制台</span>
+          <span className="text-slate-600 text-xs">/</span>
+          <span className="text-slate-100 font-semibold text-sm tracking-tight">{breadcrumb}</span>
         </div>
+
+        {/* Active Target Indicator Badge */}
+        {activeTarget && (
+          <button
+            onClick={onOpenTargetManager}
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300 transition"
+            title="点击切换或编辑目标平台"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="text-slate-400">Target:</span>
+            <span className="text-cyan-300 font-semibold max-w-[140px] truncate">{activeTarget.name}</span>
+            <Icon name="chevronRight" size={12} className="text-slate-400 rotate-90" />
+          </button>
+        )}
       </div>
 
-      {/* OpenAI Protocol API Configurator */}
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-mono">
-          <Icon name="cpu" size={14} className="text-indigo-400" />
-          <span className="text-slate-400 hidden sm:inline">AI 模型:</span>
-          <span className="text-slate-200 font-bold">{modelName || '未配置 Model ID'}</span>
-          <button
-            onClick={() => setShowConfigModal(true)}
-            className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition flex items-center gap-1 border ${
-              apiKey && modelName && baseUrl
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
-                : 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30 animate-pulse'
-            }`}
-          >
-            <Icon name="key" size={12} />
-            {apiKey && modelName ? 'API 已配置' : '配置 API Key & Endpoint'}
-          </button>
-        </div>
+      {/* Right Quick Controls */}
+      <div className="flex items-center gap-2.5">
+        {/* LLM Status Pill */}
+        <button
+          onClick={() => setShowConfigModal(true)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition flex items-center gap-1.5 border ${
+            apiKey && modelName && baseUrl
+              ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30 hover:bg-indigo-500/20'
+              : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20 animate-pulse'
+          }`}
+        >
+          <Icon name="key" size={13} className="text-indigo-400" />
+          <span className="hidden sm:inline">{modelName ? `API: ${modelName}` : '配置 LLM'}</span>
+          <span className="sm:hidden">LLM</span>
+        </button>
 
-        {/* Right Quick Action */}
+        {/* Primary Action */}
         <button
           onClick={onQuickRun}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5 active:scale-95"
+          className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-cyan-500/20 transition flex items-center gap-1.5 active:scale-95 shrink-0"
         >
-          <Icon name="play" size={15} />
-          一键全链路跑测
+          <Icon name="play" size={14} />
+          <span>一键跑测</span>
         </button>
       </div>
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Component } from 'react';
+import { DEFAULT_TARGET_URL } from './config';
 import { Header } from './components/Header';
-import { Navigation } from './components/Navigation';
+import { Sidebar } from './components/Sidebar';
 import { TargetManager } from './components/TargetManager';
 import { DashboardView } from './views/DashboardView';
 import { InspectorStudioView } from './views/InspectorStudioView';
@@ -35,8 +36,16 @@ function saveToStorage(key, data) {
 }
 
 // ── 默认目标平台 ──
+// 敏感凭据不写死在源码：通过构建期环境变量注入（VITE_ 前缀），未配置时用占位符，
+// 需在 TargetManager 中配置真实的测试目标地址与凭据。
 const DEFAULT_TARGETS = [
-  { id: 'target-default', name: '主控系统', url: 'http://192.168.1.24/login', username: 'admin', password: 'aoni301189' }
+  {
+    id: 'target-default',
+    name: import.meta.env.VITE_DEFAULT_TARGET_NAME || '默认测试目标',
+    url: import.meta.env.VITE_DEFAULT_TARGET_URL || 'http://127.0.0.1/login',
+    username: import.meta.env.VITE_DEFAULT_TARGET_USER || 'admin',
+    password: import.meta.env.VITE_DEFAULT_TARGET_PASS || ''
+  }
 ];
 
 const DEFAULT_TEST_CASES = ALL_TEST_CASES;
@@ -84,6 +93,17 @@ class ErrorBoundary extends Component {
 
 export function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  const tabTitles = {
+    dashboard: '全局测试概览',
+    inspector: '源码与 DOM 结构解析 Studio',
+    planner: 'AI 用例规划中心',
+    cases: '测试用例管理库',
+    runner: '实时跑测与自愈',
+    report: '测试报告与根因诊断',
+    bugreport: 'Bug 提交中心'
+  };
 
   // ── LLM 配置 ──
   const [llmConfig, setLlmConfig] = useState({
@@ -162,7 +182,7 @@ export function App() {
     const newTest = {
       id: `TC-${Date.now().toString().slice(-4)}`,
       name: `基于 AI 规划生成的 E2E/API 测试: ${promptText ? promptText.slice(0, 20) : '自定义场景'}`,
-      target: activeTarget?.url || 'http://192.168.1.24/login',
+      target: activeTarget?.url || DEFAULT_TARGET_URL,
       type: 'E2E & API',
       runMode: 'UI',
       framework: 'Playwright + Pytest',
@@ -194,7 +214,6 @@ export function App() {
 
   const handleTestFinished = (result) => {
     setLastTestResult(result);
-    // 保留当前用例的代码与运行模式，使得"重放用例"能真正重新执行
     const replay = currentTest || {};
     setHistoricalTasks((prev) => [
       {
@@ -214,83 +233,110 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
-      {/* Global Header Bar */}
-      <Header
-        llmConfig={llmConfig}
-        setLlmConfig={(cfg) => {
-          setLlmConfig(cfg);
-          localStorage.setItem('llm_base_url', cfg.baseUrl || '');
-          localStorage.setItem('llm_api_key', cfg.apiKey || '');
-          localStorage.setItem('llm_model_name', cfg.modelName || '');
-        }}
-        onQuickRun={() => setActiveTab('runner')}
-        activeTarget={activeTarget}
-        onOpenTargetManager={() => setShowTargetManager(true)}
-      />
-
-      {/* Global Navigation Bar */}
-      <Navigation
+    <div className="flex h-screen w-screen overflow-hidden bg-[#0b0f19] text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950">
+      {/* Left Navigation Sidebar */}
+      <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        taskStats={{ isRunning: false, currentTaskName: currentTest?.name }}
+        isCollapsed={isSidebarCollapsed}
+        setIsCollapsed={setIsSidebarCollapsed}
+        activeTarget={activeTarget}
+        onOpenTargetManager={() => setShowTargetManager(true)}
+        llmConfig={llmConfig}
       />
 
-      {/* Main Content Router Viewport */}
-      <main className="flex-1 p-6 max-w-7xl mx-auto w-full">
-        <ErrorBoundary>
-          {activeTab === 'dashboard' && (
-            <DashboardView
-              onNavigate={setActiveTab}
-              onStartTest={(task) => {
-                setCurrentTest({ ...task, autoRun: true });
-                setActiveTab('runner');
-              }}
-              historicalTasks={historicalTasks}
-            />
-          )}
+      {/* Main Workspace Layout (Topbar + Content View + Footer) */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        {/* Compact Header */}
+        <Header
+          llmConfig={llmConfig}
+          setLlmConfig={(cfg) => {
+            setLlmConfig(cfg);
+            localStorage.setItem('llm_base_url', cfg.baseUrl || '');
+            localStorage.setItem('llm_api_key', cfg.apiKey || '');
+            localStorage.setItem('llm_model_name', cfg.modelName || '');
+          }}
+          onQuickRun={() => setActiveTab('runner')}
+          activeTarget={activeTarget}
+          onOpenTargetManager={() => setShowTargetManager(true)}
+          breadcrumb={tabTitles[activeTab] || '控制台'}
+          isSidebarCollapsed={isSidebarCollapsed}
+          toggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        />
 
-          {activeTab === 'inspector' && (
-            <InspectorStudioView
-              onSaveToKb={(data) => {
-                console.log('Saved to KB:', data);
-              }}
-              onNavigateToPlanner={() => setActiveTab('planner')}
-            />
-          )}
+        {/* Dynamic Content Workspace */}
+        <main className="flex-1 p-5 overflow-y-auto custom-scrollbar w-full">
+          <ErrorBoundary>
+            {activeTab === 'dashboard' && (
+              <DashboardView
+                onNavigate={setActiveTab}
+                onStartTest={(task) => {
+                  setCurrentTest({ ...task, autoRun: true });
+                  setActiveTab('runner');
+                }}
+                historicalTasks={historicalTasks}
+              />
+            )}
 
-          {activeTab === 'planner' && (
-            <AgentPlannerView onRunGeneratedTest={handleRunGeneratedTest} activeTarget={activeTarget} />
-          )}
+            {activeTab === 'inspector' && (
+              <InspectorStudioView
+                onSaveToKb={(data) => {
+                  console.log('Saved to KB:', data);
+                }}
+                onNavigateToPlanner={() => setActiveTab('planner')}
+                activeTarget={activeTarget}
+              />
+            )}
 
-          {activeTab === 'cases' && (
-            <TestCaseManagerView
-              testCases={testCases}
-              onRunTestCase={handleRunTestCaseFromManager}
-              onDeleteTestCase={(id) => setTestCases((prev) => prev.filter((c) => c.id !== id))}
-            />
-          )}
+            {activeTab === 'planner' && (
+              <AgentPlannerView onRunGeneratedTest={handleRunGeneratedTest} activeTarget={activeTarget} />
+            )}
 
-          {activeTab === 'runner' && (
-            <LiveRunnerView
-              currentTest={currentTest}
-              onTestFinished={handleTestFinished}
-              activeTarget={activeTarget}
-            />
-          )}
+            {activeTab === 'cases' && (
+              <TestCaseManagerView
+                testCases={testCases}
+                onRunTestCase={handleRunTestCaseFromManager}
+                onDeleteTestCase={(id) => setTestCases((prev) => prev.filter((c) => c.id !== id))}
+              />
+            )}
 
-          {activeTab === 'report' && (
-            <ReportView
-              lastTestResult={lastTestResult}
-              onReRun={() => setActiveTab('runner')}
-            />
-          )}
+            {activeTab === 'runner' && (
+              <LiveRunnerView
+                currentTest={currentTest}
+                onTestFinished={handleTestFinished}
+                activeTarget={activeTarget}
+              />
+            )}
 
-          {activeTab === 'bugreport' && <BugReportView />}
-        </ErrorBoundary>
-      </main>
+            {activeTab === 'report' && (
+              <ReportView
+                lastTestResult={lastTestResult}
+                onReRun={() => setActiveTab('runner')}
+              />
+            )}
 
-      {/* 目标平台管理弹窗（渲染在 main 外面，使用 Portal） */}
+            {activeTab === 'bugreport' && <BugReportView />}
+          </ErrorBoundary>
+        </main>
+
+        {/* Bottom Status Footer */}
+        <footer className="h-8 border-t border-slate-800/80 bg-[#070a12] px-4 text-[11px] text-slate-500 font-mono flex items-center justify-between shrink-0">
+          <div>
+            Antigravity Agent OS - 基于 AI 测试 Agent 的全链路自动化平台
+          </div>
+          <div className="flex items-center gap-4">
+            <span>Playwright & Pytest Worker</span>
+            {activeTarget && (
+              <span className="flex items-center gap-1.5 text-slate-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Target: {activeTarget.name}
+              </span>
+            )}
+          </div>
+        </footer>
+      </div>
+
+      {/* Target Manager Modal */}
       {showTargetManager && (
         <TargetManager
           targets={targets}
@@ -300,23 +346,7 @@ export function App() {
           onClose={() => setShowTargetManager(false)}
         />
       )}
-
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-4 px-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 w-full">
-        <div>
-          Antigravity Agent OS - 基于架构设计方案参考构建的前端全功能 AI 软件测试平台
-        </div>
-        <div className="flex items-center gap-4 font-mono text-[11px]">
-          <span>LLM Protocol: OpenAI Compatible</span>
-          <span>Worker: Playwright & Pytest</span>
-          {activeTarget && (
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Target: {activeTarget.name}
-            </span>
-          )}
-        </div>
-      </footer>
     </div>
   );
 }
+
